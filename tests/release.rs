@@ -5,9 +5,12 @@
 //! build made, so no test starts a release build.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(target_os = "linux")]
+use std::path::PathBuf;
 use std::process::{Command, Output};
 
+#[cfg(target_os = "linux")]
 use delve::testdir::TestDir;
 
 mod common;
@@ -272,6 +275,8 @@ fn the_release_workflow_runs_on_version_tags_and_packs_every_target() {
         let steps = jobs[name]["steps"].as_array().expect("steps");
         let run_of = |s: &serde_json::Value| s.get("run").and_then(|r| r.as_str()).unwrap_or("").trim().to_string();
         let test = steps.iter().position(|s| run_of(s) == "bin/test");
+        let pdfium = steps.iter().position(|s| run_of(s) == "scripts/get-pdfium");
+        assert!(matches!((pdfium, test), (Some(p), Some(t)) if p < t), "{name}: install PDFium before testing");
         let pack = steps.iter().position(|s| run_of(s).starts_with("scripts/package-release.sh "));
         assert!(matches!((test, pack), (Some(t), Some(p)) if t < p), "{name}: bin/test before the script");
     }

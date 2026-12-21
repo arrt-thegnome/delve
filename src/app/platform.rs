@@ -55,14 +55,7 @@ pub(crate) fn ignore_sigpipe() {
 /// True when the platform's primary shortcut modifier is held:
 /// `Cmd` (Super) or `Ctrl` on macOS, `Ctrl` on Linux.
 pub(super) fn primary_modifier(modifiers: ModifiersState) -> bool {
-    #[cfg(target_os = "macos")]
-    {
-        modifiers.super_key() || modifiers.control_key()
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        modifiers.control_key()
-    }
+    modifiers.control_key() || (cfg!(target_os = "macos") && modifiers.meta_key())
 }
 
 /// The window's app id on Wayland (`delve`, `delve-page`, for compositor

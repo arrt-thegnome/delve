@@ -40,6 +40,9 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
 
+      - name: Install the pinned PDFium library for tests
+        run: scripts/get-pdfium
+
       - name: Test workspace (default features)
         run: cargo test --workspace
 
