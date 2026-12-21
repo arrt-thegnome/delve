@@ -42,6 +42,8 @@ cargo build --release
 
 PDFs (`delve pdf`) use PDFium, loaded at run time: `scripts/get-pdfium` fetches it once (about 4 MB, no sudo).
 
+Running research agents and their tests requires GNU `timeout`. On macOS, run `brew install coreutils` and add `$(brew --prefix coreutils)/libexec/gnubin` to the PATH used to launch Delve.
+
 ### Try the included sample library
 
 ```sh

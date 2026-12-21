@@ -25,7 +25,20 @@ pub(super) fn live_pid(dir: &Path) -> Option<u32> {
         let dir = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
         (cwd == dir).then_some(pid)
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "macos")]
+    {
+        // Verify the working directory here too. A reused pid must never
+        // make an unrelated process eligible for the stop button.
+        let output = Command::new("/usr/sbin/lsof")
+            .args(["-nP", "-a", "-p", &pid.to_string(), "-d", "cwd", "-Fn0"])
+            .stdin(Stdio::null())
+            .output()
+            .ok()?;
+        let cwd = fs::canonicalize(dir).ok()?;
+        let matches = output.stdout.split(|&b| b == 0).any(|field| field.strip_prefix(b"n") == Some(cwd.as_os_str().as_encoded_bytes()));
+        (output.status.success() && matches).then_some(pid)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     {
         let alive = Command::new("kill")
             .args(["-0", &pid.to_string()])

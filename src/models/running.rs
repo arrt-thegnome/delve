@@ -183,6 +183,7 @@ impl Running {
 
 /// True while any process of group `group` is alive (not a zombie).
 #[cfg(any(test, feature = "gui"))]
+#[cfg(target_os = "linux")]
 #[doc(hidden)]
 pub fn group_alive(group: u32) -> bool {
     let Ok(dir) = std::fs::read_dir("/proc") else { return false };
@@ -191,6 +192,17 @@ pub fn group_alive(group: u32) -> bool {
         let rest = stat.rsplit_once(')').map(|(_, r)| r).unwrap_or("");
         let fields: Vec<&str> = rest.split_whitespace().collect();
         fields.len() > 2 && fields[0] != "Z" && fields[2] == group.to_string()
+    })
+}
+
+#[cfg(any(test, feature = "gui"))]
+#[cfg(not(target_os = "linux"))]
+#[doc(hidden)]
+pub fn group_alive(group: u32) -> bool {
+    let Ok(out) = Command::new("ps").args(["-axo", "pgid=,stat="]).output() else { return false };
+    String::from_utf8_lossy(&out.stdout).lines().any(|line| {
+        let mut fields = line.split_whitespace();
+        fields.next().and_then(|id| id.parse::<u32>().ok()) == Some(group) && fields.next().is_some_and(|s| !s.starts_with('Z'))
     })
 }
 

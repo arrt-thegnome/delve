@@ -41,40 +41,45 @@ fn collect_events(mut running: crate::models::Running, limit: Duration) -> Vec<E
     out
 }
 
+// Consume the entire body before replying. Closing with unread data can reset the socket.
+fn read_mock_request(stream: &mut std::net::TcpStream) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let mut buf = [0u8; 4096];
+    let mut raw = Vec::new();
+    let mut content_len: Option<usize> = None;
+    let mut header_end: Option<usize> = None;
+    while let Ok(n) = stream.read(&mut buf) {
+        if n == 0 {
+            break;
+        }
+        raw.extend_from_slice(&buf[..n]);
+        if header_end.is_none() {
+            if let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                header_end = Some(pos + 4);
+                let head = String::from_utf8_lossy(&raw[..pos]);
+                for line in head.lines() {
+                    if let Some((k, v)) = line.split_once(':') {
+                        if k.trim().eq_ignore_ascii_case("content-length") {
+                            content_len = v.trim().parse::<usize>().ok();
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(end) = header_end {
+            if content_len.is_none_or(|cl| raw.len() >= end + cl) {
+                break;
+            }
+        }
+    }
+}
+
 fn spawn_mock_http(response: Vec<u8>) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock server");
     let addr = listener.local_addr().unwrap();
     thread::spawn(move || {
         if let Ok((mut stream, _)) = listener.accept() {
-            let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
-            let mut buf = [0u8; 4096];
-            let mut raw = Vec::new();
-            let mut content_len: Option<usize> = None;
-            let mut header_end: Option<usize> = None;
-            while let Ok(n) = stream.read(&mut buf) {
-                if n == 0 {
-                    break;
-                }
-                raw.extend_from_slice(&buf[..n]);
-                if header_end.is_none() {
-                    if let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
-                        header_end = Some(pos + 4);
-                        let head = String::from_utf8_lossy(&raw[..pos]);
-                        for line in head.lines() {
-                            if let Some((k, v)) = line.split_once(':') {
-                                if k.trim().eq_ignore_ascii_case("content-length") {
-                                    content_len = v.trim().parse::<usize>().ok();
-                                }
-                            }
-                        }
-                    }
-                }
-                if let Some(end) = header_end {
-                    if content_len.is_none_or(|cl| raw.len() >= end + cl) {
-                        break;
-                    }
-                }
-            }
+            read_mock_request(&mut stream);
             let _ = stream.write_all(&response);
             let _ = stream.flush();
         }
@@ -596,13 +601,7 @@ fn http_mixed_case_scheme_and_delayed_eof_and_split_chunk_header() {
     let addr1 = listener1.local_addr().unwrap();
     let srv1 = thread::spawn(move || {
         let (mut sock, _) = listener1.accept().unwrap();
-        let _ = sock.set_read_timeout(Some(Duration::from_millis(200)));
-        let mut req_buf = [0u8; 4096];
-        while let Ok(n) = sock.read(&mut req_buf) {
-            if n == 0 || n < req_buf.len() {
-                break;
-            }
-        }
+        read_mock_request(&mut sock);
         let body = r#"{"model":"qwen-local","choices":[{"message":{"content":"delayed-eof-ok"}}]}"#;
         let resp = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -619,13 +618,7 @@ fn http_mixed_case_scheme_and_delayed_eof_and_split_chunk_header() {
     let addr2 = listener2.local_addr().unwrap();
     let srv2 = thread::spawn(move || {
         let (mut sock, _) = listener2.accept().unwrap();
-        let _ = sock.set_read_timeout(Some(Duration::from_millis(200)));
-        let mut req_buf = [0u8; 4096];
-        while let Ok(n) = sock.read(&mut req_buf) {
-            if n == 0 || n < req_buf.len() {
-                break;
-            }
-        }
+        read_mock_request(&mut sock);
         let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n";
         sock.write_all(head.as_bytes()).unwrap();
         let payload = "data: {\"choices\":[{\"delta\":{\"content\":\"split-chunk-ok\"}}]}\n\ndata: [DONE]\n\n";
