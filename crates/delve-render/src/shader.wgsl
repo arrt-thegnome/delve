@@ -185,10 +185,14 @@ fn segment(in: Varying) -> f32 {
     // Joins are hard cuts at the pixel centre, worked out the same way by
     // both segments from the same point and normal, so every pixel belongs
     // to exactly one of them.
-    if (in.look.x > 2.5 && dot(p - a, in.join.xy) < 0.0) {
+    // Metal can fuse the two dot products differently at an exact diagonal
+    // tie. Move the shared cut a fraction of a pixel toward the incoming
+    // segment so a centre on the bisector belongs to the outgoing one.
+    let cut = -0.0001;
+    if (in.look.x > 2.5 && dot(p - a, in.join.xy) < cut) {
         return 0.0;
     }
-    if (in.look.y > 2.5 && dot(p - b, in.join.zw) >= 0.0) {
+    if (in.look.y > 2.5 && dot(p - b, in.join.zw) >= cut) {
         return 0.0;
     }
 
