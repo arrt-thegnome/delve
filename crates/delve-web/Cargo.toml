@@ -1,0 +1,19 @@
+[package]
+name = "delve-web"
+version = "0.1.0"
+edition = "2021"
+description = "Delve on the phone: find, read, capture and review over the tunnel"
+license = "AGPL-3.0-only"
+publish = false
+
+[[bin]]
+name = "delve-web"
+path = "src/main.rs"
+
+[dependencies]
+# Delve's page code and shared HTTP server with no window, GPU or sound (brief L + 8.5b).
+delve = { path = "../..", default-features = false, features = ["serve"] }
+
+[dev-dependencies]
+sha2 = "0.10"
+serde_json = "1"

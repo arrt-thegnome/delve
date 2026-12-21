@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# rustup installs cargo in the home folder, which makepkg's PATH leaves out.
+PATH="$HOME/.cargo/bin:$PATH"
+if ! command -v cargo >/dev/null 2>&1; then
+  echo "cargo is not installed. Install Rust from https://rustup.rs" >&2
+  exit 1
+fi
+
+cd "$ROOT"
+CARGO=cargo
+"$CARGO" build --release --locked
+
+echo "Built $ROOT/target/release/delve"

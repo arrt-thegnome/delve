@@ -1,0 +1,152 @@
+# Silicon rig, the putty cabinet: Silicon's light die (a brightfield die
+# photo) in the probe station. The LED glass stays dark. Built into Delve;
+# Delve draws exactly this. What each key means: README.md, "Themes".
+
+name = "silicon-rig-light"
+look = "silicon-rig"
+palette = "light"
+pair = "silicon-rig-dark"
+
+[colours]
+# The die (the map).
+die = "#e4e2da"
+die_fill = "#d6d3c8"
+frame = "#6b717d"
+seal = "#585f6c"
+seal_outer = "#c2beb2"
+# Cells (pages).
+cell = "#f6f5f0"
+cell_out = "#eceae3"
+cell_edge = "#677082"
+hub = "#fcfbf7"
+hub_edge = "#2f394c"
+hub_ring = "#9399a6"
+raised = "#ebe6da"
+selected = "#26314a"
+selected_ink = "#fff8e2"
+selected_ink2 = "#d8d1b6"
+selected_agent = "#cbb8ff"
+# Under text selected with the mouse or in a typing box (drawn see-through).
+text_selected = "#26314a"
+focus = "#936300"
+# Words.
+ink = "#12161d"
+ink2 = "#343c4a"
+dim = "#464d5a"
+ink_bright = "#000000"
+notes = "#1b2029"
+link = "#0b656b"
+label_documented = "#1f5a88"
+label_disputed = "#7d4c00"
+label_false = "#464d5a"
+alarm = "#9e1f18"
+# Buses and traces.
+bus_parents = "#8c6c00"
+bus_beside = "#266798"
+bus_jumps = "#96226f"
+bus_children = "#8e3606"
+trace_documented = "#3b4453"
+trace_disputed = "#3b4453"
+trace_false = "#525a68"
+trace_none = "#6e7582"
+agent = "#583bbd"
+agent_bg = "#ece6ff"
+via = "#e4e2da"
+pad = "#c09a38"
+pad_edge = "#6a4f0a"
+pad_core = "#ecd590"
+signal = "#ffffff"
+signal_agent = "#3a2794"
+hot = "#b3003c"
+# LIKE THIS: pages close in meaning (its head, "far on the map").
+like = "#17663f"
+# HIGHLIGHTS in the PDF reader: the tint over the words, the line under them.
+highlight = "#f5d64a"
+highlight_edge = "#9a7300"
+# Lamps.
+lamp_off = "#626771"
+lamp_running = "#a86800"
+lamp_done = "#1d7f45"
+lamp_unsaved = "#a86800"
+lamp_sending = "#1d7f45"
+lamp_waiting = "#583bbd"
+guard = "#a86800"
+new_ink = "#5c4000"
+new_bg = "#ffefc2"
+# The bench round the die.
+bench = "#d9d3c5"
+bench2 = "#e3ded2"
+board = "#efebe2"
+rule = "#9b937f"
+kbd = "#fbfaf6"
+kbd_edge = "#8a909c"
+kbd_ctrl = "#d9e3f4"
+screen = "#f7f6f1"
+# Silicon rig's own materials: the cabinet.
+cab = "#d9d3c5"
+cab2 = "#cdc6b6"
+cabhi = "#f3eee3"
+cablo = "#9b937f"
+eng = "#2f2c26"
+eng2 = "#57524a"
+# The LED glass and its LEDs.
+glass = "#0b0706"
+ledoff = "#2a0f0b"
+led = "#ff5a3c"
+led2 = "#e0563f"
+ledhi = "#ffd0c4"
+amber = "#ffb627"
+# The terminal.
+term = "#f7f6f1"
+termb = "#b5ae9e"
+# The console's keys and wells.
+key = "#f1efe9"
+key2 = "#dedad1"
+keyside = "#a0998a"
+keyink = "#121519"
+keyink2 = "#474c54"
+ckey = "#435c7c"
+ckey2 = "#354b69"
+ckeyside = "#1b2739"
+ckeyink = "#ffffff"
+ckeyink2 = "#dbe5f1"
+dimink = "#3a3d42"
+cdimink = "#0c0f13"
+well = "#a9a290"
+# The membrane switches and the test channels.
+memb = "#e7e1d3"
+membpad = "#f4f0e7"
+chan = "#efebe2"
+chanrule = "#d2ccbe"
+# The probes, the chuck and the readout.
+needle = "#2c3138"
+arm = "#5b636e"
+shadow = "#281e0a"
+chuck = "#c3bfb5"
+chuck_lit = "#d6d3cb"
+chuck_far = "#b3aea3"
+tick = "#555148"
+lip = "#8f8a7e"
+pvbg = "#fbfaf6"
+padc = "#c09a38"
+pade = "#6a4f0a"
+
+[effects]
+screen_bloom = 0.03
+window_glow = 0.06
+digit_glow = 0.12
+dim_cap = 0.4
+press = 0.08
+term_shade = 0.15
+probe_shadow = 0.32
+key_corner = 3.0
+membrane_corner = 5.0
+terminal_corner = 6.0
+terminal_bezel = 3.0
+well_corner = 4.0
+
+[fonts]
+read = ["IBM Plex Sans", "Noto Sans"]
+data = ["Delve Mono", "IBM Plex Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "Liberation Mono"]
+display = ["IBM Plex Sans", "Noto Sans"]
+brand = ["IBM Plex Sans", "Noto Sans"]

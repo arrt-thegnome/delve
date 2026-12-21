@@ -1,0 +1,147 @@
+{
+  "format": "delve-explainer",
+  "version": 1,
+  "_": "The chart pattern's test sheet: a line that bends on a log scale, a bar that shrinks, two bars that compare. One sounded move a step.",
+  "title": "Chart: a line that bends, bars that compare",
+  "frame": { "width": 1080, "height": 1920 },
+  "palette": {
+    "ink": "#08090f",
+    "ink2": "#12141c",
+    "bone": "#eee9df",
+    "ash": "#9c978f",
+    "graphite": "#5e5b57",
+    "coral": "#f87765"
+  },
+  "background": "ink",
+  "layout": { "margin": 90, "text_width": 860, "foot_y": 1430, "small": 34 },
+  "post": { "vignette": 0.3, "shoulder": true },
+  "end": { "at": 18.6 },
+  "shots": [
+    {
+      "id": "speed",
+      "pattern": "chart",
+      "cues": {
+        "start": { "at": 0.0 },
+        "caption": { "at": 0.2 },
+        "chart": { "at": 0.6 },
+        "draw": { "at": 1.2, "for": 3.0 },
+        "bend": { "at": 5.6 }
+      },
+      "settings": {
+        "kind": "line",
+        "box": { "x": 200, "y": 500, "w": 560, "h": 750 },
+        "x": {
+          "min": 1986, "max": 2018,
+          "ticks": [
+            { "at": 1986, "label": "1986" }, { "at": 1994, "label": "1994" }, { "at": 2002, "label": "2002" },
+            { "at": 2010, "label": "2010" }, { "at": 2018, "label": "2018" }
+          ]
+        },
+        "y": {
+          "min": 1, "max": 10000, "log": true,
+          "ticks": [
+            { "at": 1, "label": "1" }, { "at": 10, "label": "10" }, { "at": 100, "label": "100" },
+            { "at": 1000, "label": "1,000" }, { "at": 10000, "label": "10,000" }
+          ],
+          "title": "speed, 1986 = 1"
+        },
+        "points": [
+          [1986, 1.0], [1987, 1.5], [1988, 2.3], [1989, 3.5], [1990, 5.3], [1991, 8.1], [1992, 12.3], [1993, 18.7],
+          [1994, 28.5], [1995, 43.3], [1996, 65.8], [1997, 100.1], [1998, 152.1], [1999, 231.2], [2000, 351.4],
+          [2001, 534.1], [2002, 811.9], [2003, 998.6], [2004, 1228.3], [2005, 1510.8], [2006, 1858.3], [2007, 2285.7],
+          [2008, 2811.4], [2009, 3458.1], [2010, 4253.4], [2011, 5231.7], [2012, 5859.5], [2013, 6562.7],
+          [2014, 7350.2], [2015, 8232.2], [2016, 8479.2], [2017, 8733.5], [2018, 8995.5]
+        ],
+        "bend": { "x": 2002, "label": "2002: more speed, too much heat", "cue": "bend", "side": "below-right", "width": 430 }
+      },
+      "text": [
+        { "cue": "caption", "text": "1986–2002: one core got about 50% faster every year.", "size": 54, "y": 200 },
+        { "cue": "bend", "text": "Lately: a few percent.", "size": 54, "y": 360 }
+      ],
+      "strip": { "cue": "start", "after": 0.4, "text": "curve from the published yearly rates" },
+      "source": { "cue": "start", "after": 0.8, "text": "Hennessy & Patterson, CACM 62(2), 2019, Fig. 6" }
+    },
+    {
+      "id": "weeks",
+      "pattern": "chart",
+      "cues": {
+        "start": { "at": 8.0 },
+        "caption": { "at": 8.2 },
+        "chart": { "at": 8.6 },
+        "grow": { "at": 9.0 },
+        "shrink": { "at": 10.8 }
+      },
+      "settings": {
+        "kind": "bars",
+        "box": { "x": 90, "y": 560, "w": 570, "h": 400 },
+        "max": 21,
+        "bars": [
+          { "label": "training a model", "value": 21, "value_label": "weeks", "cue": "grow",
+            "to": { "value": 1, "value_label": "about a day", "cue": "shrink", "for": 1.0 } }
+        ]
+      },
+      "text": [
+        { "cue": "caption", "text": "2009: one gaming card cut weeks of training to about a day.", "size": 54, "y": 200 }
+      ],
+      "strip": { "cue": "start", "after": 0.4, "text": "bar lengths illustrative: \"weeks\" drawn as 3" },
+      "source": { "cue": "start", "after": 0.8, "text": "Raina, Madhavan & Ng, ICML 2009" }
+    },
+    {
+      "id": "desk",
+      "pattern": "chart",
+      "cues": {
+        "start": { "at": 13.6 },
+        "caption": { "at": 13.8 },
+        "chart": { "at": 14.2 },
+        "cpu": { "at": 14.8 },
+        "gpu": { "at": 16.2 }
+      },
+      "settings": {
+        "kind": "bars",
+        "box": { "x": 90, "y": 560, "w": 570, "h": 400 },
+        "max": 180,
+        "bars": [
+          { "label": "CPU", "value": 21, "value_label": "21 words/s", "cue": "cpu" },
+          { "label": "GPU", "value": 177, "value_label": "177 words/s", "cue": "gpu", "coral": true }
+        ]
+      },
+      "text": [
+        { "cue": "caption", "text": "A CPU can still run AI. It just takes its time.", "size": 54, "y": 200 }
+      ],
+      "strip": { "cue": "start", "after": 0.4, "text": "one small model, timed on one desk" },
+      "source": { "cue": "start", "after": 0.8, "text": "timed with Ollama, a 3-billion-weight model" }
+    }
+  ],
+  "steps": [
+    { "id": "line-draws", "shot": "speed", "start": { "at": 0.0 }, "settle": { "at": 4.2 },
+      "cues": ["speed.start", "speed.caption", "speed.chart", "speed.draw"],
+      "page": "single-core-cpu-speed-grew-about-50-a-year-from-1986-to",
+      "source": "Hennessy & Patterson, CACM 62(2), 2019",
+      "sounds": [ { "cue": "speed.draw", "voice": "scratch", "for": 3.0, "gain": 0.3 } ] },
+    { "id": "line-bends", "shot": "speed", "start": { "at": 5.6 }, "settle": { "at": 6.0 },
+      "cues": ["speed.bend"],
+      "page": "single-core-cpu-speed-grew-about-50-a-year-from-1986-to",
+      "source": "Hennessy & Patterson, CACM 62(2), 2019",
+      "sounds": [ { "cue": "speed.bend", "voice": "pluck", "freq": 392, "gain": 0.35 } ] },
+    { "id": "weeks-grows", "shot": "weeks", "start": { "at": 8.0 }, "settle": { "at": 9.6 },
+      "cues": ["weeks.start", "weeks.caption", "weeks.chart", "weeks.grow"],
+      "page": "raina-madhavan-and-ng-2009-a-gpu-trained-deep-belief-nets",
+      "source": "Raina, Madhavan & Ng, ICML 2009",
+      "sounds": [] },
+    { "id": "weeks-shrinks", "shot": "weeks", "start": { "at": 10.8 }, "settle": { "at": 11.8 },
+      "cues": ["weeks.shrink"],
+      "page": "raina-madhavan-and-ng-2009-a-gpu-trained-deep-belief-nets",
+      "source": "Raina, Madhavan & Ng, ICML 2009",
+      "sounds": [ { "cue": "weeks.shrink", "after": 1.0, "voice": "chime", "freq": 880, "gain": 0.25, "for": 1.6 } ] },
+    { "id": "cpu-bar", "shot": "desk", "start": { "at": 13.6 }, "settle": { "at": 15.4 },
+      "cues": ["desk.start", "desk.caption", "desk.chart", "desk.cpu"],
+      "page": "why-do-ai-models-need-gpus-instead-of-a-really-fast-cpu-x",
+      "source": "timed with Ollama",
+      "sounds": [ { "cue": "desk.cpu", "after": 0.6, "voice": "pluck", "freq": 330, "gain": 0.35 } ] },
+    { "id": "gpu-bar", "shot": "desk", "start": { "at": 16.2 }, "settle": { "at": 16.8 },
+      "cues": ["desk.gpu"],
+      "page": "why-do-ai-models-need-gpus-instead-of-a-really-fast-cpu-x",
+      "source": "timed with Ollama",
+      "sounds": [ { "cue": "desk.gpu", "after": 0.6, "voice": "pluck", "freq": 494, "gain": 0.35 } ] }
+  ]
+}

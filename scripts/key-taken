@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# key-taken: is a Delve key already bound? Lists every place the app shows or handles it, with file:line.
+#
+#   scripts/key-taken Ctrl+Shift+N     scripts/key-taken Ctrl+J     scripts/key-taken M
+#
+# Use it before a mock-up or brief gives any key (including pane-inner keycaps) a new job
+# (ui-design rule 6; retro 2026-12-07: Ctrl+Shift+N collided with src/app.rs:823 lacking !shift).
+#
+# Prints two lists:
+#   shown    the key's legend string ("Ctrl+N") wherever a bar/help/control shows it.
+#   handled  key matches for the same base key (any modifiers), with nearby modifiers read.
+#            Read each one: a match without `!shift` also eats Ctrl+Shift+<key>!
+# Exit 0 when nothing shows or handles the base key, 1 when something does, 2 on bad use.
+set -euo pipefail
+
+[[ $# -eq 1 && -n $1 ]] || { echo "usage: scripts/key-taken <key>   e.g. Ctrl+Shift+N, Ctrl+J, Alt+A, M, Tab" >&2; exit 2; }
+spec=$1
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+base=${spec##*+}
+mods=${spec%"$base"}
+[[ -n $base ]] || { echo "no key in '$spec'" >&2; exit 2; }
+
+mapfile -t files < <(grep -rl --include='*.rs' -E 'Key::|NamedKey::|eq_ignore_ascii_case|bar|help' src crates 2>/dev/null | grep -v -E '/tests\.rs$|_tests\.rs$|/tests/' | sort)
+
+echo "== shown: \"$spec\" as a control/help legend"
+shown=$(grep -n -F "\"$spec\"" "${files[@]}" || true)
+[[ -n $shown ]] && echo "$shown" || echo "   (none)"
+
+echo "== handled: base key '$base' (modifiers wanted: ${mods:-none})"
+if [[ ${#base} -eq 1 ]]; then
+  b=$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')
+  B=$(printf '%s' "$base" | tr '[:lower:]' '[:upper:]')
+  q=$(printf '%s' "$b" | sed 's/[][\.*^$+?(){}|/]/\\&/g')
+  Q=$(printf '%s' "$B" | sed 's/[][\.*^$+?(){}|/]/\\&/g')
+  pat="(eq_ignore_ascii_case\(\"($q|$Q)\"\)|as_str\(\) == \"($q|$Q)\"|Key::Character\(c\)[^\n]*\"($q|$Q)\"|\"($q|$Q)\"[^\"]*=>)"
+else
+  pat="NamedKey::$base\b"
+fi
+
+handled=0
+for f in "${files[@]}"; do
+  # Skip only an inline test module: `#[cfg(test)]` at the line's start with `mod NAME {` on the next line.
+  # Any other #[cfg(test)] (a field, a `mod tests;`, a `use`) isn't where the file's code ends: cutting at the
+  # first one hid 26 key handlers in src/app.rs (line 125 is a field) and missed app.rs:1109's Ctrl+F (Dec 8 2026).
+  tests_at=$(awk 'prev && /^mod [A-Za-z_0-9]+ *\{/ {print NR - 1; exit} {prev = /^#\[cfg\(test\)\]/}' "$f")
+  while IFS=: read -r line _; do
+    [[ -n $line ]] || continue
+    [[ -n $tests_at && $line -gt $tests_at ]] && continue
+    handled=1
+    start=$(( line > 6 ? line - 6 : 1 ))
+    ctx=$(sed -n "${start},${line}p" "$f")
+    m=()
+    grep -q -E 'control_key\(\)|ctrl' <<<"$ctx" && m+=(ctrl?)
+    grep -q -E 'shift_key\(\)|shift' <<<"$ctx" && m+=(shift?)
+    grep -q -E 'alt_key\(\)|alt' <<<"$ctx" && m+=(alt?)
+    printf '%s:%s  [%s]  %s\n' "$f" "$line" "${m[*]:-no modifier read}" "$(sed -n "${line}p" "$f" | sed 's/^[[:space:]]*//' | cut -c1-140)"
+  done < <(grep -n -E "$pat" "$f" || true)
+done
+[[ $handled -eq 1 ]] || echo "   (none)"
+
+[[ -z $shown && $handled -eq 0 ]] && exit 0 || exit 1

@@ -1,0 +1,193 @@
+{
+  "format": "delve-explainer",
+  "version": 1,
+  "_": "The loop pattern's test sheet: one ring three ways (a thermostat with the error bar, a governor that overshoots, a hand whose error shrinks once per pass).",
+  "title": "Loop: one ring three ways",
+  "frame": { "width": 1080, "height": 1920 },
+  "palette": {
+    "ink": "#08090f",
+    "ink2": "#12141c",
+    "bone": "#eee9df",
+    "ash": "#9c978f",
+    "graphite": "#5e5b57",
+    "coral": "#f87765"
+  },
+  "background": "ink",
+  "layout": { "margin": 90, "text_width": 860, "foot_y": 1430, "small": 34 },
+  "post": { "vignette": 0.3, "shoulder": true },
+  "crossfade": { "for": 0.4 },
+  "end": { "at": 21.0 },
+  "shots": [
+    {
+      "id": "thermostat",
+      "pattern": "loop",
+      "cues": {
+        "start": { "at": 0.0 },
+        "n0": { "at": 0.9 },
+        "n1": { "at": 1.3 },
+        "n2": { "at": 1.7 },
+        "n3": { "at": 2.1 },
+        "caption": { "at": 2.6 },
+        "lap": { "at": 3.2, "for": 2.4 },
+        "small": { "at": 6.4 }
+      },
+      "settings": {
+        "ring": { "cx": 520, "cy": 790, "rx": 300, "ry": 230 },
+        "nodes": [
+          { "cue": "n0", "label": "sense: 18°" },
+          { "cue": "n1", "label": "compare: goal 21°" },
+          { "cue": "n2", "label": "act: heat on" },
+          { "cue": "n3", "label": "the room warms" }
+        ],
+        "passes": [ { "cue": "lap" } ],
+        "error": { "node": 1, "label": "error", "by": 0.55 }
+      },
+      "text": [
+        { "cue": "caption", "text": "Sense. Compare with a goal. Act. Sense again.", "size": 56, "y": 230 },
+        { "cue": "small", "text": "It doesn’t choose the goal. Someone sets the dial.", "size": 44, "face": "serif-italic", "alpha": 0.85, "y": 1190 }
+      ],
+      "strip": { "cue": "start", "after": 0.4, "text": "diagram" },
+      "source": { "cue": "start", "after": 0.8, "text": "Åström & Murray, Feedback Systems, 2008, pp. 5–6, 18" }
+    },
+    {
+      "id": "governor",
+      "pattern": "loop",
+      "cues": {
+        "start": { "at": 7.5 },
+        "caption": { "at": 7.8 },
+        "lap": { "at": 8.4, "for": 2.0 },
+        "small": { "at": 10.8 },
+        "wobble": { "at": 11.4, "for": 1.6 }
+      },
+      "settings": {
+        "_": "The ring is S2's, there at once (appear_for 0), so only the words cross-fade between the shots.",
+        "ring": { "cx": 520, "cy": 790, "rx": 300, "ry": 230 },
+        "appear_for": { "for": 0 },
+        "dot": { "node": 0, "cue": "start" },
+        "nodes": [
+          { "cue": "start", "label": "sense: flyballs spread" },
+          { "cue": "start", "label": "compare: too fast" },
+          { "cue": "start", "label": "act: close the throttle" },
+          { "cue": "start", "label": "the engine slows" }
+        ],
+        "passes": [
+          { "cue": "lap" },
+          { "cue": "wobble", "to": 1, "overshoot": 25 }
+        ]
+      },
+      "text": [
+        { "cue": "caption", "text": "Watt’s flyball governor, 1788.", "size": 56, "y": 230 },
+        { "cue": "small", "text": "Too much correction, and it wobbles: Maxwell, 1868.", "size": 44, "face": "serif-italic", "alpha": 0.85, "y": 1190 }
+      ],
+      "source": { "cue": "start", "after": 0.4, "text": "Bennett 1979, pp. 12–13 · Maxwell, Proc. R. Soc. 1868, p. 272" }
+    },
+    {
+      "id": "hand",
+      "pattern": "loop",
+      "cues": {
+        "start": { "at": 13.6 },
+        "caption": { "at": 13.9 },
+        "pass1": { "at": 14.6, "for": 1.4 },
+        "pass2": { "at": 16.2, "for": 1.4 },
+        "pass3": { "at": 17.8, "for": 1.4 },
+        "small": { "at": 19.6 }
+      },
+      "settings": {
+        "ring": { "cx": 520, "cy": 790, "rx": 300, "ry": 230 },
+        "appear_for": { "for": 0 },
+        "dot": { "node": 1, "cue": "start" },
+        "nodes": [
+          { "cue": "start", "label": "sense: eye on the pencil" },
+          { "cue": "start", "label": "compare: how far off?" },
+          { "cue": "start", "label": "act: move the hand" },
+          { "cue": "start", "label": "the gap shrinks" }
+        ],
+        "passes": [ { "cue": "pass1" }, { "cue": "pass2" }, { "cue": "pass3" } ],
+        "error": { "node": 1, "by": 0.3 }
+      },
+      "text": [
+        { "cue": "caption", "text": "Wiener’s step: the same loop in a hand.", "size": 56, "y": 230 },
+        { "cue": "small", "text": "Control and Communication in the Animal and the Machine", "size": 44, "face": "serif-italic", "alpha": 0.85, "y": 1190 }
+      ],
+      "source": { "cue": "start", "after": 0.4, "text": "Wiener, Cybernetics, 1948, title and pp. 13–14" }
+    }
+  ],
+  "steps": [
+    { "id": "thermo-nodes", "shot": "thermostat", "start": { "at": 0.0 }, "settle": { "at": 2.55 },
+      "cues": ["thermostat.start", "thermostat.n0", "thermostat.n1", "thermostat.n2", "thermostat.n3"],
+      "page": "negative-feedback-sense-compare-with-a-goal-act-and-sense",
+      "source": "Åström & Murray, Feedback Systems, 2008, pp. 5–6, 18",
+      "read": { "for": 2.0 },
+      "sounds": [
+        { "cue": "thermostat.n0", "voice": "pluck", "freq": 392, "gain": 0.45 },
+        { "cue": "thermostat.n1", "voice": "pluck", "freq": 440, "gain": 0.45 },
+        { "cue": "thermostat.n2", "voice": "pluck", "freq": 494, "gain": 0.45 },
+        { "cue": "thermostat.n3", "voice": "pluck", "freq": 523, "gain": 0.45 }
+      ] },
+    { "id": "thermo-lap", "shot": "thermostat", "start": { "at": 2.6 }, "settle": { "at": 6.3 },
+      "cues": ["thermostat.caption", "thermostat.lap"],
+      "page": "negative-feedback-sense-compare-with-a-goal-act-and-sense",
+      "source": "Åström & Murray, Feedback Systems, 2008, pp. 5–6, 18",
+      "sounds": [
+        { "cue": "thermostat.caption", "voice": "thock", "gain": 0.5 },
+        { "cue": "thermostat.lap", "voice": "pluck-nodes", "gain": 0.4 },
+        { "cue": "thermostat.lap", "after": 2.4, "voice": "chime", "freq": 880, "gain": 0.2, "for": 1.8 }
+      ] },
+    { "id": "thermo-dial", "shot": "thermostat", "start": { "at": 6.4 }, "settle": { "at": 6.85 },
+      "cues": ["thermostat.small"],
+      "page": "negative-feedback-sense-compare-with-a-goal-act-and-sense",
+      "source": "Åström & Murray, Feedback Systems, 2008, pp. 5–6, 18",
+      "sounds": [ { "cue": "thermostat.small", "voice": "thock", "gain": 0.4 } ] },
+    { "id": "gov-labels", "shot": "governor", "start": { "at": 7.5 }, "settle": { "at": 8.4 },
+      "cues": ["governor.start", "governor.caption"],
+      "page": "the-flyball-governor-came-from-windmills-mead-s-patent-1787",
+      "source": "Bennett 1979, pp. 12–13",
+      "sounds": [ { "cue": "governor.caption", "voice": "thock", "gain": 0.5 } ] },
+    { "id": "gov-lap", "shot": "governor", "start": { "at": 8.4 }, "settle": { "at": 11.1 },
+      "cues": ["governor.lap"],
+      "page": "the-flyball-governor-came-from-windmills-mead-s-patent-1787",
+      "source": "Bennett 1979, pp. 12–13",
+      "sounds": [
+        { "cue": "governor.lap", "voice": "pluck-nodes", "gain": 0.4 },
+        { "cue": "governor.lap", "after": 2.0, "voice": "chime", "freq": 880, "gain": 0.2, "for": 1.8 }
+      ] },
+    { "id": "gov-wobble", "shot": "governor", "start": { "at": 10.8 }, "settle": { "at": 13.0 },
+      "cues": ["governor.small", "governor.wobble"],
+      "page": "maxwell-s-on-governors-1868-was-the-first-mathematical",
+      "source": "Maxwell, Proc. R. Soc. 1868, p. 272",
+      "sounds": [
+        { "cue": "governor.small", "voice": "thock", "gain": 0.4 },
+        { "cue": "governor.wobble", "voice": "pluck-nodes", "freq": 440, "gain": 0.4 }
+      ] },
+    { "id": "hand-labels", "shot": "hand", "start": { "at": 13.6 }, "settle": { "at": 14.5 },
+      "cues": ["hand.start", "hand.caption"],
+      "page": "wiener-defined-feedback-as-using-the-gap-between-goal-and",
+      "source": "Wiener, Cybernetics, 1948, pp. 13–14",
+      "sounds": [ { "cue": "hand.caption", "voice": "thock", "gain": 0.5 } ] },
+    { "id": "hand-pass-1", "shot": "hand", "start": { "at": 14.6 }, "settle": { "at": 16.7 },
+      "cues": ["hand.pass1"],
+      "page": "wiener-defined-feedback-as-using-the-gap-between-goal-and",
+      "source": "Wiener, Cybernetics, 1948, pp. 13–14",
+      "read": { "for": 1.2 },
+      "sounds": [ { "cue": "hand.pass1", "voice": "pluck-nodes", "freq": 440, "gain": 0.4 } ] },
+    { "id": "hand-pass-2", "shot": "hand", "start": { "at": 16.2 }, "settle": { "at": 18.3 },
+      "cues": ["hand.pass2"],
+      "page": "wiener-defined-feedback-as-using-the-gap-between-goal-and",
+      "source": "Wiener, Cybernetics, 1948, pp. 13–14",
+      "read": { "for": 1.2 },
+      "sounds": [ { "cue": "hand.pass2", "voice": "pluck-nodes", "freq": 440, "gain": 0.4 } ] },
+    { "id": "hand-pass-3", "shot": "hand", "start": { "at": 17.8 }, "settle": { "at": 19.9 },
+      "cues": ["hand.pass3"],
+      "page": "wiener-defined-feedback-as-using-the-gap-between-goal-and",
+      "source": "Wiener, Cybernetics, 1948, pp. 13–14",
+      "sounds": [
+        { "cue": "hand.pass3", "voice": "pluck-nodes", "freq": 440, "gain": 0.4 },
+        { "cue": "hand.pass3", "after": 1.4, "voice": "chime", "freq": 880, "gain": 0.2, "for": 1.8 }
+      ] },
+    { "id": "hand-title", "shot": "hand", "start": { "at": 19.6 }, "settle": { "at": 20.05 },
+      "cues": ["hand.small"],
+      "page": "wiener-defined-cybernetics-as-control-and-communication-in",
+      "source": "Wiener, Cybernetics, 1948, title",
+      "sounds": [ { "cue": "hand.small", "voice": "thock", "gain": 0.4 } ] }
+  ]
+}

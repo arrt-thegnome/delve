@@ -1,0 +1,30 @@
+[package]
+name = "delve-render"
+version = "0.1.0"
+edition = "2021"
+description = "Delve's drawing: the GPU, text, themes, looks, the plex, motion and the editor"
+license = "AGPL-3.0-only"
+publish = false
+
+# Refactor 2c (Dec 3 2026): the drawing compiles and tests apart from the
+# window's scene (`-p delve-render`), so an edit to the scene doesn't
+# rebuild the GPU pipeline, the font engine, the shader, the themes or the
+# looks. No window (winit), no explainer kit, no sound.
+
+[dependencies]
+# Link marks, a page's label and the state folder: the leaf crate, not the
+# `delve` library. The `delve` program depends on this crate, so depending
+# on `delve` would be a package cycle.
+delve-base = { path = "../delve-base", features = ["fonts"] }
+bytemuck = { version = "1", features = ["derive"] }
+cosmic-text = "0.19"
+image = { version = "0.25", default-features = false, features = ["png"] }
+pollster = "1"
+pulldown-cmark = { version = "0.13", default-features = false }
+# Theme files (Nov 30 2026, `themes.rs`): one TOML file per theme.
+toml = { version = "1", default-features = false, features = ["parse", "display", "serde", "std"] }
+wgpu = "30"
+
+[dev-dependencies]
+# The tests' scratch folders (`delve::testdir`), like delve-explainer's.
+delve = { path = "../..", default-features = false }

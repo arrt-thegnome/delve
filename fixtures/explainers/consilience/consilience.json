@@ -1,0 +1,325 @@
+{
+  "format": "delve-explainer",
+  "version": 1,
+  "_": "Consilience, when a shape becomes a pattern. Example cue sheet for Delve's native explainer kit (format: docs/explainer-cues.md). Times are only ever `at` (seconds into the piece); every other number in seconds is a duration (`for`, `after`).",
+  "title": "Consilience: when a shape becomes a pattern",
+  "frame": { "width": 1080, "height": 1920 },
+  "palette": {
+    "ink": "#08090f",
+    "ink2": "#12141c",
+    "bone": "#eee9df",
+    "ash": "#9c978f",
+    "graphite": "#5e5b57",
+    "coral": "#f87765"
+  },
+  "background": "ink",
+  "layout": { "margin": 90, "text_width": 860, "foot_y": 1430, "small": 34 },
+  "post": { "vignette": 0.3, "shoulder": true },
+  "crossfade": { "for": 0.4 },
+  "end": { "at": 37.0 },
+  "assets": {
+    "map": "map.json",
+    "grid": "grid.json",
+    "avatar": "avatar.png"
+  },
+  "shots": [
+    {
+      "id": "fit",
+      "pattern": "map-fit",
+      "cues": {
+        "start": { "at": 0.0 },
+        "caption": { "at": 0.3 },
+        "small": { "at": 0.9 },
+        "slide": { "at": 1.2, "for": 2.0 },
+        "edge": { "at": 3.6, "for": 0.8 },
+        "label": { "at": 4.1 }
+      },
+      "settings": {
+        "map": "map",
+        "appear": { "for": 0.8 },
+        "from": { "lon": -17, "lat": -10, "r": 500, "cy": 940 },
+        "to": { "lon": -2, "lat": -10, "r": 540, "cy": 930 }
+      },
+      "text": [
+        { "cue": "caption", "text": "Two coasts that seem to fit.", "size": 66, "y": 180 },
+        { "cue": "small", "text": "Wegener saw it on a world map.", "size": 44, "face": "serif-italic", "alpha": 0.85, "gap": 10 },
+        { "cue": "small", "text": "First papers, 1912.", "size": 44, "face": "serif-italic", "alpha": 0.85, "gap": 0 },
+        { "cue": "label", "text": "fitted at the continental edge (diagram)", "size": 34, "face": "mono-medium", "color": "coral", "y": 440, "rise": 0, "fade": 0.4, "wrap": false }
+      ],
+      "source": { "cue": "start", "after": 0.8, "text": "Wegener 1920, ch. 1 · Bullard et al. 1965" }
+    },
+    {
+      "id": "tear",
+      "pattern": "tear",
+      "cues": {
+        "start": { "at": 5.4 },
+        "captionA": { "at": 5.6 },
+        "paper": { "at": 5.8 },
+        "tear": { "at": 6.5, "for": 0.5 },
+        "apart": { "at": 7.0, "for": 0.5 },
+        "captionB": { "at": 7.1 },
+        "fit": { "at": 8.0, "for": 0.6 },
+        "print": { "at": 8.9 }
+      },
+      "settings": {
+        "sheet": { "x": 190, "y": 700, "w": 700, "h": 600 },
+        "rows": 8,
+        "row_top": 200,
+        "row_step": 46,
+        "seed": 1912,
+        "row_every": { "for": 0.22 }
+      },
+      "text": [
+        { "cue": "captionA", "text": "A shape is a reason to look, not a proof.", "size": 62, "y": 180 },
+        { "cue": "captionB", "text": "Wegener’s test: tear a newspaper, fit the edges, then see if the lines of print run on.", "size": 43, "alpha": 0.88, "gap": 14 }
+      ],
+      "source": { "cue": "paper", "after": 0.2, "text": "Wegener, Die Entstehung der Kontinente und Ozeane, 1929, p. 79" }
+    },
+    {
+      "id": "lines",
+      "pattern": "map-links",
+      "cues": {
+        "start": { "at": 11.4 },
+        "caption": { "at": 11.6 },
+        "mesosaurus": { "at": 12.4 },
+        "glossopteris": { "at": 13.6 },
+        "fold-belt": { "at": 14.8 },
+        "small": { "at": 15.9 }
+      },
+      "settings": {
+        "map": "map",
+        "view": { "lon": -2, "lat": -10, "r": 540, "cy": 930 },
+        "edge_alpha": 0.35,
+        "draw": { "for": 0.6 },
+        "rows": { "y": 300, "step": 66, "size": 46 },
+        "links": [
+          { "cue": "mesosaurus", "name": "Mesosaurus", "rest": ": a reptile, both sides", "sa": [-51.5, -26.0], "af": [16.5, -24.5] },
+          { "cue": "glossopteris", "name": "Glossopteris", "rest": ": a plant, both sides", "sa": [-49.0, -19.5], "af": [26.0, -28.5] },
+          { "cue": "fold-belt", "name": "", "rest": "Cape fold belt ↔ sierras of Buenos Aires", "sa": [-61.5, -38.0], "af": [21.0, -33.6] }
+        ]
+      },
+      "text": [
+        { "cue": "caption", "text": "The lines run on.", "size": 66, "y": 180 },
+        { "cue": "small", "text": "Each is a separate line of evidence.", "size": 42, "face": "serif-italic", "alpha": 0.85, "y": 530 }
+      ],
+      "strip": { "cue": "caption", "after": 0.4, "text": "places shown roughly (diagram)" },
+      "source": { "cue": "caption", "after": 0.4, "text": "du Toit’s list, in Wegener 1929, pp. 70–72" }
+    },
+    {
+      "id": "ridge",
+      "pattern": "ridge",
+      "cues": {
+        "start": { "at": 17.2 },
+        "captionA": { "at": 17.4 },
+        "captionB": { "at": 18.7 },
+        "centre": { "at": 18.8 },
+        "captionC": { "at": 20.0 },
+        "spread": { "at": 20.5, "for": 2.5 },
+        "captionD": { "at": 23.2 },
+        "mirror": { "at": 23.3 }
+      },
+      "settings": {
+        "plot": { "x": 110, "y": 690, "w": 860, "h": 540 },
+        "appear": { "cue": "captionA", "after": 0.3 },
+        "reversals": [0.12, 0.25, 0.33, 0.48, 0.58, 0.74, 0.86],
+        "crest_label": "RIDGE"
+      },
+      "text": [
+        { "cue": "captionA", "text": "Doubted for decades: no mechanism.", "size": 52, "y": 180 },
+        { "cue": "captionB", "text": "1962: Hess: the seafloor spreads.", "size": 52, "alpha": 0.92, "gap": 8 },
+        { "cue": "captionC", "text": "Prediction: it should carry magnetic stripes, mirrored.", "size": 46, "alpha": 0.88, "gap": 8 },
+        { "cue": "captionD", "text": "1966: found.", "size": 66, "color": "coral", "gap": 14 }
+      ],
+      "strip": { "cue": "captionA", "after": 0.5, "text": "diagram, not a survey" },
+      "source": { "cue": "captionA", "after": 0.5, "text": "Hess 1962 · Vine & Matthews 1963 · Vine, Science 1966" }
+    },
+    {
+      "id": "code",
+      "pattern": "letter-grid",
+      "cues": {
+        "start": { "at": 24.4 },
+        "captionA": { "at": 24.6 },
+        "grid": { "at": 25.0 },
+        "hit": { "at": 25.5 },
+        "captionB": { "at": 27.0 },
+        "quote": { "at": 28.3 }
+      },
+      "settings": {
+        "grid": "grid",
+        "y": 670,
+        "cell": { "w": 80, "h": 52 },
+        "size": 40,
+        "hit_every": { "for": 0.18 }
+      },
+      "text": [
+        { "cue": "captionA", "text": "Same kind of match, no pattern: the Bible Code (1994).", "size": 54, "y": 180 },
+        { "cue": "captionB", "text": "Critics: the names could be spelled and chosen many ways.", "size": 46, "alpha": 0.88, "gap": 12 },
+        { "cue": "quote", "text": "‘wiggle room’", "size": 62, "face": "serif-italic", "gap": 18 }
+      ],
+      "strip": { "cue": "grid", "after": 0.2, "text": "English demo: the same method on Moby-Dick" },
+      "source": { "cue": "grid", "after": 0.2, "text": "McKay, Bar-Natan, Bar-Hillel & Kalai, Statistical Science, 1999" }
+    },
+    {
+      "id": "words",
+      "pattern": "terms",
+      "cues": {
+        "start": { "at": 29.8 },
+        "independent": { "at": 30.0 },
+        "rigid": { "at": 30.45 },
+        "predicts": { "at": 30.9 },
+        "mechanism": { "at": 31.35 },
+        "line": { "at": 31.9 },
+        "small": { "at": 32.8 }
+      },
+      "settings": {
+        "y": 300,
+        "step": 104,
+        "size": 84,
+        "terms": [
+          { "cue": "independent", "text": "Independent." },
+          { "cue": "rigid", "text": "Rigid." },
+          { "cue": "predicts", "text": "Predicts." },
+          { "cue": "mechanism", "text": "A mechanism." }
+        ],
+        "dim": { "cue": "line", "by": 0.35, "for": 0.5 }
+      },
+      "text": [
+        { "cue": "line", "text": "One match is a shape. Many independent ones are a pattern.", "size": 70, "color": "coral", "y": 790 },
+        { "cue": "small", "text": "Whewell’s word for it, 1840: consilience", "size": 44, "face": "serif-italic", "alpha": 0.85, "gap": 40 }
+      ],
+      "source": { "cue": "small", "after": 0.0, "text": "Whewell, The Philosophy of the Inductive Sciences, 1840" }
+    },
+    {
+      "id": "end",
+      "pattern": "end-card",
+      "cues": {
+        "start": { "at": 34.0 },
+        "c": { "at": 34.3 },
+        "fade": { "at": 36.3 }
+      },
+      "settings": {
+        "image": "avatar",
+        "size": 340,
+        "y": 620,
+        "name": "EXAMPLE AUTHOR",
+        "name_y": 1020
+      },
+      "text": [
+        { "cue": "c", "text": "Sources in the description.", "size": 40, "face": "mono", "color": "ash", "y": 1120 }
+      ]
+    }
+  ],
+  "margin": { "for": 0.15 },
+  "steps": [
+    { "id": "coasts", "shot": "fit", "start": { "at": 0.0 }, "settle": { "at": 1.3 }, "cues": ["fit.start", "fit.caption"],
+      "page": "wegener-got-the-idea-from-the-parallel-atlantic-coasts", "source": "Wegener 1920, ch. 1",
+      "sounds": [{ "cue": "fit.caption", "voice": "thock", "freq": 160, "gain": 0.45, "hit": 0.8 }] },
+    { "id": "map-1912", "shot": "fit", "start": { "at": 0.9 }, "settle": { "at": 1.35 }, "cues": ["fit.small"],
+      "page": "wegener-got-the-idea-from-the-parallel-atlantic-coasts", "source": "Wegener 1920, ch. 1",
+      "sounds": [{ "cue": "fit.small", "voice": "thock", "freq": 190, "gain": 0.25, "hit": 0.4 }] },
+    { "id": "slide", "shot": "fit", "start": { "at": 1.2 }, "settle": { "at": 3.2 }, "cues": ["fit.slide"],
+      "page": "bullard-everett-and-smith-fitted-the-atlantic-continents-by", "source": "Bullard et al. 1965",
+      "sounds": [
+        { "cue": "fit.slide", "voice": "rumble", "for": 2.3, "gain": 0.35, "pan": -0.3 },
+        { "cue": "fit.slide", "after": 2.0, "voice": "thock", "freq": 110, "gain": 0.5, "hit": 0.9 }
+      ] },
+    { "id": "edge", "shot": "fit", "start": { "at": 3.6 }, "settle": { "at": 4.5 }, "cues": ["fit.edge", "fit.label"],
+      "page": "bullard-everett-and-smith-fitted-the-atlantic-continents-by", "source": "Bullard et al. 1965",
+      "sounds": [
+        { "cue": "fit.edge", "voice": "scratch", "for": 0.8, "seed": 11, "gain": 0.14 },
+        { "cue": "fit.edge", "after": 0.8, "voice": "chime", "freq": 987.8, "for": 1.8, "gain": 0.12, "hit": 0.6 }
+      ] },
+
+    { "id": "look", "shot": "tear", "start": { "at": 5.4 }, "settle": { "at": 6.5 }, "cues": ["tear.start", "tear.captionA", "tear.paper"],
+      "page": "wegener-s-torn-newspaper-lines-of-print-that-run-on-across", "source": "Wegener 1929, p. 79",
+      "sounds": [
+        { "cue": "tear.captionA", "voice": "thock", "freq": 150, "gain": 0.45, "hit": 0.8 },
+        { "cue": "tear.paper", "voice": "scratch", "for": 0.25, "seed": 21, "gain": 0.08 }
+      ] },
+    { "id": "test", "shot": "tear", "start": { "at": 6.5 }, "settle": { "at": 7.55 }, "cues": ["tear.tear", "tear.apart", "tear.captionB"],
+      "page": "wegener-s-torn-newspaper-lines-of-print-that-run-on-across", "source": "Wegener 1929, p. 79",
+      "sounds": [
+        { "cue": "tear.tear", "voice": "tear", "for": 0.5, "gain": 0.5, "hit": 1.0 },
+        { "cue": "tear.captionB", "voice": "thock", "freq": 175, "gain": 0.35, "hit": 0.6 }
+      ] },
+    { "id": "fit-back", "shot": "tear", "start": { "at": 8.0 }, "settle": { "at": 8.6 }, "cues": ["tear.fit"],
+      "page": "wegener-s-torn-newspaper-lines-of-print-that-run-on-across", "source": "Wegener 1929, p. 79",
+      "sounds": [{ "cue": "tear.fit", "after": 0.6, "voice": "thock", "freq": 130, "gain": 0.5, "hit": 0.9 }] },
+    { "id": "print-runs-on", "shot": "tear", "start": { "at": 8.9 }, "settle": { "at": 10.64 }, "cues": ["tear.print"],
+      "page": "wegener-s-torn-newspaper-lines-of-print-that-run-on-across", "source": "Wegener 1929, p. 79",
+      "sounds": [{ "cue": "tear.print", "voice": "ping-run", "count": 8, "every": 0.22, "freq": 880, "semitones": 1, "gain": 0.07, "hit": 0.5 }] },
+
+    { "id": "lines", "shot": "lines", "start": { "at": 11.4 }, "settle": { "at": 12.5 }, "cues": ["lines.start", "lines.caption"],
+      "page": "the-same-fossils-and-rock-belts-on-both-sides-of-the-south", "source": "du Toit’s list, in Wegener 1929, pp. 70–72",
+      "sounds": [{ "cue": "lines.caption", "voice": "thock", "freq": 160, "gain": 0.45, "hit": 0.8 }] },
+    { "id": "mesosaurus", "shot": "lines", "start": { "at": 11.8 }, "settle": { "at": 12.7 }, "cues": ["lines.mesosaurus"],
+      "page": "the-same-fossils-and-rock-belts-on-both-sides-of-the-south", "source": "du Toit’s list, in Wegener 1929, pp. 70–72",
+      "sounds": [{ "cue": "lines.mesosaurus", "voice": "pluck", "freq": 392.0, "gain": 0.24, "pan": -0.3, "hit": 0.8 }] },
+    { "id": "glossopteris", "shot": "lines", "start": { "at": 13.0 }, "settle": { "at": 13.9 }, "cues": ["lines.glossopteris"],
+      "page": "the-same-fossils-and-rock-belts-on-both-sides-of-the-south", "source": "du Toit’s list, in Wegener 1929, pp. 70–72",
+      "sounds": [{ "cue": "lines.glossopteris", "voice": "pluck", "freq": 493.9, "gain": 0.24, "hit": 0.8 }] },
+    { "id": "fold-belt", "shot": "lines", "start": { "at": 14.2 }, "settle": { "at": 15.1 }, "cues": ["lines.fold-belt"],
+      "page": "the-same-fossils-and-rock-belts-on-both-sides-of-the-south", "source": "du Toit’s list, in Wegener 1929, pp. 70–72",
+      "sounds": [{ "cue": "lines.fold-belt", "voice": "pluck", "freq": 587.3, "gain": 0.24, "pan": 0.3, "hit": 0.8 }] },
+    { "id": "separate", "shot": "lines", "start": { "at": 15.9 }, "settle": { "at": 16.35 }, "cues": ["lines.small"],
+      "page": "the-same-fossils-and-rock-belts-on-both-sides-of-the-south", "source": "du Toit’s list, in Wegener 1929, pp. 70–72",
+      "sounds": [{ "cue": "lines.small", "voice": "thock", "freq": 190, "gain": 0.25, "hit": 0.4 }] },
+
+    { "id": "doubted", "shot": "ridge", "start": { "at": 17.2 }, "settle": { "at": 18.4 }, "cues": ["ridge.start", "ridge.captionA"],
+      "page": "continental-drift-s-main-stumbling-block-was-the-lack-of-a", "source": "Hess 1962",
+      "sounds": [{ "cue": "ridge.captionA", "voice": "thock", "freq": 140, "gain": 0.45, "hit": 0.8 }] },
+    { "id": "hess", "shot": "ridge", "start": { "at": 18.7 }, "settle": { "at": 19.7 }, "cues": ["ridge.captionB", "ridge.centre"],
+      "page": "hess-proposed-seafloor-spreading-and-called-it-geopoetry", "source": "Hess 1962",
+      "sounds": [
+        { "cue": "ridge.captionB", "voice": "thock", "freq": 170, "gain": 0.4, "hit": 0.7 },
+        { "cue": "ridge.centre", "voice": "sweep", "for": 4.8, "gain": 0.3 }
+      ] },
+    { "id": "prediction", "shot": "ridge", "start": { "at": 20.0 }, "settle": { "at": 23.0 }, "cues": ["ridge.captionC", "ridge.spread"],
+      "page": "magnetic-stripes-on-the-seafloor-were-predicted-1963-and", "source": "Vine & Matthews 1963",
+      "sounds": [
+        { "cue": "ridge.captionC", "voice": "thock", "freq": 185, "gain": 0.35, "hit": 0.6 },
+        { "cue": "ridge.spread", "voice": "tick-stripes", "freq": 2400, "step_freq": 200, "gain": 0.25, "hit": 0.5 }
+      ] },
+    { "id": "found", "shot": "ridge", "start": { "at": 23.2 }, "settle": { "at": 24.0 }, "cues": ["ridge.captionD", "ridge.mirror"],
+      "page": "magnetic-stripes-on-the-seafloor-were-predicted-1963-and", "source": "Vine, Science 1966",
+      "sounds": [
+        { "cue": "ridge.captionD", "voice": "thock", "freq": 150, "gain": 0.45, "hit": 0.9 },
+        { "cue": "ridge.mirror", "voice": "chime", "freq": 1174.7, "for": 2.0, "gain": 0.13 }
+      ] },
+
+    { "id": "bible-code", "shot": "code", "start": { "at": 24.4 }, "settle": { "at": 25.05 }, "cues": ["code.start", "code.captionA"],
+      "page": "witztum-rips-and-rosenberg-reported-equal-skip-letter", "source": "McKay et al., Statistical Science, 1999",
+      "sounds": [{ "cue": "code.captionA", "voice": "thock", "freq": 150, "gain": 0.45, "hit": 0.8 }] },
+    { "id": "grid", "shot": "code", "start": { "at": 25.0 }, "settle": { "at": 25.7 }, "cues": ["code.grid"],
+      "page": "mckay-found-assassinations-in-moby-dick-to-answer-drosnin-s", "source": "McKay, 1997",
+      "sounds": [{ "cue": "code.grid", "voice": "scratch", "for": 0.4, "seed": 51, "gain": 0.08 }] },
+    { "id": "hit", "shot": "code", "start": { "at": 25.5 }, "settle": { "at": 27.08 }, "cues": ["code.hit"],
+      "page": "mckay-found-assassinations-in-moby-dick-to-answer-drosnin-s", "source": "McKay, 1997",
+      "sounds": [{ "cue": "code.hit", "voice": "ping-run", "count": 7, "every": 0.18, "freq": 659.3, "semitones": 2, "gain": 0.08, "hit": 0.5 }] },
+    { "id": "critics", "shot": "code", "start": { "at": 27.0 }, "settle": { "at": 27.45 }, "cues": ["code.captionB"],
+      "page": "mckay-and-colleagues-the-bible-code-result-came-from-wiggle", "source": "McKay et al., Statistical Science, 1999",
+      "sounds": [{ "cue": "code.captionB", "voice": "thock", "freq": 175, "gain": 0.4, "hit": 0.7 }] },
+    { "id": "wiggle-room", "shot": "code", "start": { "at": 28.3 }, "settle": { "at": 28.75 }, "cues": ["code.quote"],
+      "page": "mckay-and-colleagues-the-bible-code-result-came-from-wiggle", "source": "McKay et al., Statistical Science, 1999",
+      "sounds": [{ "cue": "code.quote", "voice": "thock", "freq": 120, "gain": 0.45, "hit": 0.8 }] },
+
+    { "id": "four-tests", "shot": "words", "start": { "at": 29.8 }, "settle": { "at": 31.8 }, "cues": ["words.start", "words.independent", "words.rigid", "words.predicts", "words.mechanism"],
+      "page": "when-does-overlap-make-a-pattern-real-consilience", "source": "Whewell 1840",
+      "sounds": [
+        { "cue": "words.independent", "voice": "thock", "freq": 150, "gain": 0.55, "pan": -0.2, "hit": 1.0 },
+        { "cue": "words.rigid", "voice": "thock", "freq": 170, "gain": 0.55, "pan": -0.07, "hit": 1.0 },
+        { "cue": "words.predicts", "voice": "thock", "freq": 190, "gain": 0.55, "pan": 0.06, "hit": 1.0 },
+        { "cue": "words.mechanism", "voice": "thock", "freq": 210, "gain": 0.55, "pan": 0.19, "hit": 1.0 }
+      ] },
+    { "id": "payoff", "shot": "words", "start": { "at": 31.9 }, "settle": { "at": 32.4 }, "cues": ["words.line"],
+      "page": "when-does-overlap-make-a-pattern-real-consilience", "source": "Whewell 1840",
+      "sounds": [{ "cue": "words.line", "voice": "bell", "gain": 0.4, "hit": 1.0 }] },
+    { "id": "whewell", "shot": "words", "start": { "at": 32.8 }, "settle": { "at": 33.3 }, "cues": ["words.small"],
+      "page": "whewell-named-the-consilience-of-inductions-1840", "source": "Whewell, The Philosophy of the Inductive Sciences, 1840",
+      "sounds": [] },
+
+    { "id": "end", "shot": "end", "start": { "at": 34.0 }, "settle": { "at": 34.8 }, "cues": ["end.start", "end.c", "end.fade"],
+      "page": "when-does-overlap-make-a-pattern-real-consilience", "source": "",
+      "sounds": [{ "cue": "end.c", "voice": "chime", "freq": 880, "for": 2.2, "gain": 0.1, "hit": 0.4 }] }
+  ]
+}

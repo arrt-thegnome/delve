@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Capture · Delve</title>
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131823">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e4e2da">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/static/icon-192.png">
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="/">Delve</a>
+  <nav><a href="/">Find</a><a href="/capture" aria-current="page">Capture</a><a href="/review">Review</a></nav>
+</div></header>
+<main>
+  <h1>Capture</h1>
+  <label for="note" class="said">A note, a question or a link. The first line is its title.</label>
+  <textarea id="note" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter" placeholder="Say it or type it"></textarea>
+  <div class="under">
+    <span>Under: <span id="parent-name" class="name">Inbox</span></span>
+    <button id="parent-change" type="button" aria-expanded="false" aria-controls="picker">Change</button>
+  </div>
+  <div id="picker" class="picker" hidden>
+    <input id="parent-q" type="search" placeholder="Find the parent page" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Find the parent page">
+    <ul id="parent-results" class="rows"></ul>
+  </div>
+  <label class="toggle"><input id="question" type="checkbox"> It's a question</label>
+  <p class="actions"><button id="save" class="primary" type="button" title="Save (Ctrl+Enter)">Save</button></p>
+  <div id="offer" class="offer" hidden>
+    <p id="offer-words"></p>
+    <p class="actions"><button id="offer-link" class="primary" type="button">Link it here</button><button id="offer-new" type="button">New page anyway</button></p>
+  </div>
+  <p id="said" class="said" role="status"></p>
+</main>
+<script src="/static/app.js"></script>
+<script src="/static/capture.js"></script>
+</body>
+</html>

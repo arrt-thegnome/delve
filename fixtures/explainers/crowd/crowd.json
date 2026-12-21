@@ -1,0 +1,67 @@
+{
+  "format": "delve-explainer",
+  "version": 1,
+  "_": "The crowd pattern's test sheet: a few big cores taking sums one at a time, over a field of small ones that all light at once.",
+  "title": "Crowd: few big cores, a field of small ones",
+  "frame": { "width": 1080, "height": 1920 },
+  "palette": {
+    "ink": "#08090f",
+    "ink2": "#12141c",
+    "bone": "#eee9df",
+    "ash": "#9c978f",
+    "graphite": "#5e5b57",
+    "coral": "#f87765"
+  },
+  "background": "ink",
+  "layout": { "margin": 90, "text_width": 860, "foot_y": 1430, "small": 34 },
+  "post": { "vignette": 0.3, "shoulder": true },
+  "end": { "at": 8.6 },
+  "shots": [
+    {
+      "id": "crowd",
+      "pattern": "crowd",
+      "cues": {
+        "start": { "at": 0.0 },
+        "caption": { "at": 0.2 },
+        "cpu": { "at": 0.6 },
+        "steps": { "at": 1.4 },
+        "kids": { "at": 4.8 },
+        "gpu": { "at": 5.2 },
+        "flash": { "at": 6.1 }
+      },
+      "settings": {
+        "cpu": { "count": 20, "y": 300, "size": 56, "gap": 14, "label": "CPU · 20 cores", "label_size": 40 },
+        "sums": { "items": ["3+4", "2+5", "1+7", "4+4", "6+3"], "size": 40, "answers": true },
+        "gpu": { "cols": 96, "rows": 64, "y": 790, "pitch": 7, "dot": 4, "label": "GPU · 6,144 cores", "label_size": 40 },
+        "step_every": { "for": 0.5 },
+        "flash_for": { "for": 0.8 }
+      },
+      "text": [
+        { "cue": "caption", "text": "A CPU is a few math geniuses, one sum after another.", "size": 54, "y": 180 },
+        { "cue": "kids", "text": "A GPU is a room of kids who each do one sum, all at once.", "size": 54, "y": 670 }
+      ],
+      "strip": { "cue": "start", "after": 0.4, "text": "this desk · diagram: cores aren't equal" },
+      "source": { "cue": "start", "after": 0.8, "text": "NVIDIA CUDA Programming Guide §1.1.2 · RTX 5070 spec · lscpu" }
+    }
+  ],
+  "steps": [
+    { "id": "cpu-steps", "shot": "crowd", "start": { "at": 0.0 }, "settle": { "at": 3.6 },
+      "cues": ["crowd.start", "crowd.caption", "crowd.cpu", "crowd.steps"],
+      "page": "nvidia-says-a-cpu-runs-a-few-tens-of-threads-fast-and-a-gpu",
+      "source": "NVIDIA CUDA Programming Guide §1.1.2 · lscpu",
+      "sounds": [
+        { "cue": "crowd.steps", "after": 0.0, "voice": "thock", "gain": 0.45 },
+        { "cue": "crowd.steps", "after": 0.5, "voice": "thock", "gain": 0.45 },
+        { "cue": "crowd.steps", "after": 1.0, "voice": "thock", "gain": 0.45 },
+        { "cue": "crowd.steps", "after": 1.5, "voice": "thock", "gain": 0.45 },
+        { "cue": "crowd.steps", "after": 2.0, "voice": "thock", "gain": 0.45 }
+      ] },
+    { "id": "gpu-flash", "shot": "crowd", "start": { "at": 4.8 }, "settle": { "at": 6.9 },
+      "cues": ["crowd.kids", "crowd.gpu", "crowd.flash"],
+      "page": "nvidia-says-a-cpu-runs-a-few-tens-of-threads-fast-and-a-gpu",
+      "source": "NVIDIA CUDA Programming Guide §1.1.2 · RTX 5070 spec",
+      "sounds": [
+        { "cue": "crowd.flash", "voice": "chime", "freq": 880, "gain": 0.25, "for": 1.6 }
+      ] }
+  ]
+}

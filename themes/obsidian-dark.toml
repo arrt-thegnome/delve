@@ -1,0 +1,97 @@
+# Deep Obsidian (dark): Delve's Default look, dark palette.
+# Built into Delve (include_str!), so it works with no files on disk.
+# Check a theme with: delve theme check FILE
+
+name = "obsidian-dark"
+look = "default"
+palette = "dark"
+pair = "obsidian-light"
+
+[shape]
+connectors = "curved"
+connector_width = 1.25
+corner_radius = 8.0
+dot_grid = false
+
+[colours]
+# The map (die).
+die = "#07090f"
+die_fill = "#181e30"
+frame = "#6c7496"
+seal = "#6c7496"
+seal_outer = "#23273a"
+# Cards (cells).
+cell = "#101320"
+cell_out = "#0c0f1a"
+cell_edge = "#6e7699"
+hub = "#141930"
+hub_edge = "#6c80e6"
+hub_ring = "#3d4566"
+raised = "#161b2e"
+selected = "#6c80e6"
+selected_ink = "#07090f"
+selected_ink2 = "#141930"
+selected_agent = "#180d38"
+# Under text selected with the mouse or in a typing box (drawn see-through):
+# the blue dimmed so the words and links on it read.
+text_selected = "#354cc0"
+focus = "#6c80e6"
+# Words.
+ink = "#eceaf2"
+ink2 = "#a3a4b8"
+dim = "#8d8fa8"
+ink_bright = "#ffffff"
+notes = "#eceaf2"
+link = "#8295f5"
+label_documented = "#4ec994"
+label_disputed = "#e8b04b"
+label_false = "#8d8fa8"
+alarm = "#e0877e"
+# Buses and connectors.
+bus_parents = "#e8b04b"
+bus_beside = "#6c80e6"
+bus_jumps = "#e07bb8"
+bus_children = "#4ec994"
+trace_documented = "#a3a4b8"
+trace_disputed = "#e8b04b"
+trace_false = "#8d8fa8"
+trace_none = "#6e7699"
+agent = "#b392f0"
+agent_bg = "#1b162d"
+via = "#07090f"
+pad = "#6c80e6"
+pad_edge = "#9aa9f0"
+pad_core = "#3d4566"
+signal = "#ffffff"
+signal_agent = "#d9c8ff"
+hot = "#f5c284"
+# LIKE THIS: pages close in meaning (its head, "far on the map").
+like = "#7fd6a4"
+# HIGHLIGHTS in the PDF reader: the tint over the words, the line under them.
+highlight = "#f5d64a"
+highlight_edge = "#9a7300"
+# Status dots and lamps.
+lamp_off = "#6e7699"
+lamp_running = "#e8b04b"
+lamp_done = "#4ec994"
+lamp_unsaved = "#e8b04b"
+lamp_sending = "#4ec994"
+lamp_waiting = "#b392f0"
+guard = "#e8b04b"
+new_ink = "#f5d284"
+new_bg = "#2c220e"
+# Panels and bars.
+bench = "#0b0d16"
+bench2 = "#101320"
+board = "#0b0d16"
+rule = "#23273a"
+kbd = "#131726"
+kbd_edge = "#3d4566"
+kbd_ctrl = "#1a2140"
+screen = "#0b0d16"
+
+[fonts]
+read = ["Inter", "Noto Sans"]
+data = ["JetBrainsMono Nerd Font", "JetBrains Mono", "Liberation Mono"]
+display = ["Inter", "Noto Sans"]
+brand = ["Inter", "Noto Sans"]

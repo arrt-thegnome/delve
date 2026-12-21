@@ -1,0 +1,72 @@
+#!/bin/sh
+# Fetches PDFium, the PDF library `delve pdf` loads at run time, once per
+# user: the pinned chromium/8179 build from
+# github.com/bblanchon/pdfium-binaries for this OS and CPU (about 4 MB),
+# checked against the SHA-256 written below, and unpacks only the library
+# file into $XDG_DATA_HOME/delve/pdfium/8179/ (by default
+# ~/.local/share/delve/pdfium/8179/), where Delve looks for it.
+#
+# Needs curl and tar, and sha256sum or shasum. No sudo; it changes nothing
+# else. A download whose checksum doesn't match stops it with nothing
+# written. DELVE_PDFIUM_URL, if set, is the folder holding the release's
+# archives in place of GitHub's (a mirror, or a file:// folder).
+set -eu
+
+VERSION=8179
+BASE="${DELVE_PDFIUM_URL:-https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F$VERSION}"
+
+say() { echo "get-pdfium: $*"; }
+fail() { echo "get-pdfium: $*" >&2; exit 1; }
+
+os="$(uname -s)"
+cpu="$(uname -m)"
+case "$os/$cpu" in
+  Linux/x86_64 | Linux/amd64)
+    platform=linux-x64 lib=libpdfium.so
+    want=b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b ;;
+  Linux/aarch64 | Linux/arm64)
+    platform=linux-arm64 lib=libpdfium.so
+    want=18bb6d568257b28d14f6c3b8bfb48caf73d4615b319ca4d43b424c2a03431d9f ;;
+  Darwin/x86_64)
+    platform=mac-x64 lib=libpdfium.dylib
+    want=b29bbfe37efcad5b443fa3556c0485ec96fc1992d5b19d84df49d48fbed1d0d2 ;;
+  Darwin/arm64)
+    platform=mac-arm64 lib=libpdfium.dylib
+    want=44b7c6f55dd33454d0909728bd0adf6c86a8e141b36f07a6b6f50e228e1dfb46 ;;
+  *)
+    fail "no pinned PDFium for $os on $cpu (Linux and macOS, x64 and arm64 only): point DELVE_PDFIUM at a libpdfium you have" ;;
+esac
+
+for tool in curl tar; do
+  command -v "$tool" >/dev/null 2>&1 || fail "needs $tool: install it and run this again"
+done
+if command -v sha256sum >/dev/null 2>&1; then
+  sha() { sha256sum "$1" | cut -d ' ' -f 1; }
+elif command -v shasum >/dev/null 2>&1; then
+  sha() { shasum -a 256 "$1" | cut -d ' ' -f 1; }
+else
+  fail "needs sha256sum or shasum to check the download: install one and run this again"
+fi
+
+# An absolute XDG_DATA_HOME, else ~/.local/share (as Delve reads it).
+data="${XDG_DATA_HOME:-}"
+case "$data" in
+  /*) ;;
+  *) data="$HOME/.local/share" ;;
+esac
+dest="$data/delve/pdfium/$VERSION"
+
+work="$(mktemp -d "${TMPDIR:-/tmp}/get-pdfium.XXXXXX")"
+trap 'rm -r "$work"' EXIT
+archive="$work/pdfium-$platform.tgz"
+
+say "downloading PDFium $VERSION for $platform"
+curl -fsSL -o "$archive" "$BASE/pdfium-$platform.tgz" || fail "the download failed ($BASE/pdfium-$platform.tgz): check the connection and run this again; nothing written"
+got="$(sha "$archive")"
+[ "$got" = "$want" ] || fail "the download's checksum doesn't match (got $got, want $want): nothing written"
+tar -xzf "$archive" -C "$work" "lib/$lib" || fail "the archive has no lib/$lib: nothing written"
+
+mkdir -p "$dest"
+cp "$work/lib/$lib" "$dest/$lib.part"
+mv "$dest/$lib.part" "$dest/$lib"
+say "wrote $dest/$lib ($(wc -c < "$dest/$lib" | tr -d ' ') bytes)"

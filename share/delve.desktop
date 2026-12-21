@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Delve
+Comment=Follow a research thread one thought at a time
+Exec=delve %u
+Icon=delve
+Terminal=false
+Categories=Utility;Education;
+MimeType=x-scheme-handler/delve;
+StartupWMClass=delve
+Actions=fresh;
+
+[Desktop Action fresh]
+Name=New-user test window
+Exec=delve --fresh

@@ -1,0 +1,37 @@
+# An example theme (not built in): Silicon rig with green LEDs on a darker
+# cabinet. A template: copy it to ~/.config/delve/themes/, rename it, and
+# change what you like. Delve redraws when you save it.
+#
+# A theme lists only what it changes from `based-on`; everything else is
+# that theme's. Every key there is: themes/silicon-rig-dark.toml. What each
+# one means: README.md, "Themes". Check it with:
+#
+#   delve theme check ~/.config/delve/themes/green-bench.toml
+
+name = "green-bench"
+look = "silicon-rig"
+based-on = "silicon-rig-dark"
+# For Ctrl+Shift+T, name a light theme here (and make it):
+# pair = "green-bench-light"
+
+[colours]
+# A darker cabinet (the bench roles are the cabinet's own colours).
+cab = "#14171c"
+cab2 = "#1b1f26"
+cabhi = "#30363f"
+cablo = "#050608"
+bench = "#14171c"
+bench2 = "#1b1f26"
+rule = "#30363f"
+# Green LEDs on near-black glass.
+glass = "#030604"
+screen = "#030604"
+ledoff = "#0b2a12"
+led = "#3dff6e"
+led2 = "#34d65d"
+ledhi = "#c8ffd6"
+
+[effects]
+# A touch more glow round the green.
+screen_bloom = 0.04
+window_glow = 0.07

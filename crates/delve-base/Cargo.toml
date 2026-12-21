@@ -1,0 +1,22 @@
+[package]
+name = "delve-base"
+version = "0.1.0"
+edition = "2021"
+description = "Delve's smallest shared pieces: note-text marks, the state folder and a page's label"
+license = "AGPL-3.0-only"
+publish = false
+
+# Refactor 2c (Dec 3 2026): the drawing (`crates/delve-render`) needs three
+# small things from the `delve` library, but can't depend on it: the `delve`
+# program depends on the drawing, and cargo refuses a package cycle. The user
+# picked this leaf crate for them: `marks`, `state` and `label::Label`. The
+# library re-exports each (`delve::marks`, `delve::state`, `graph::Label`),
+# so no caller changed, and `state::home()` stays one copy (a shot's
+# `set_home` is per thread). No dependencies, on purpose.
+
+[features]
+fonts = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }

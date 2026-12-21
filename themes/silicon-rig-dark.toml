@@ -1,0 +1,159 @@
+# Silicon rig, the charcoal cabinet: Silicon's dark die in a 1980s chip
+# probe station. Built into Delve (include_str!), so it works with no files
+# on disk; Delve draws exactly this. Every key is here, so it's also the
+# full list to copy from. What each key means: README.md, "Themes".
+# Check a theme with: delve theme check FILE
+
+name = "silicon-rig-dark"
+look = "silicon-rig"
+palette = "dark"
+pair = "silicon-rig-light"
+
+[colours]
+# The die (the map).
+die = "#131823"
+die_fill = "#1a2030"
+frame = "#6a768f"
+seal = "#6c7a96"
+seal_outer = "#2b3345"
+# Cells (pages).
+cell = "#212938"
+cell_out = "#1a2130"
+cell_edge = "#6c7a96"
+hub = "#252f44"
+hub_edge = "#a9b8d2"
+hub_ring = "#56627b"
+raised = "#2c3444"
+selected = "#f3e2a0"
+selected_ink = "#16181d"
+selected_ink2 = "#3d3a30"
+selected_agent = "#4b2fa8"
+# Under text selected with the mouse or in a typing box (drawn see-through):
+# the yellow dimmed so the words and links on it read.
+text_selected = "#ac8d16"
+focus = "#f3e2a0"
+# Words.
+ink = "#eef1f6"
+ink2 = "#b6bfce"
+dim = "#98a0b0"
+ink_bright = "#ffffff"
+notes = "#e3e7ee"
+link = "#72d5cf"
+label_documented = "#86c8f5"
+label_disputed = "#f2b54a"
+label_false = "#98a0b0"
+alarm = "#ff7a6b"
+# Buses and traces.
+bus_parents = "#dcb64c"
+bus_beside = "#62acdf"
+bus_jumps = "#d867b6"
+bus_children = "#d8864c"
+trace_documented = "#b6bfce"
+trace_disputed = "#b6bfce"
+trace_false = "#98a0b0"
+trace_none = "#707889"
+agent = "#ac93ff"
+agent_bg = "#2b2447"
+via = "#131823"
+pad = "#c9a64a"
+pad_edge = "#f0d58a"
+pad_core = "#8a6d22"
+signal = "#ffffff"
+signal_agent = "#e6dcff"
+hot = "#ffd9a0"
+# LIKE THIS: pages close in meaning (its head, "far on the map").
+like = "#7fd6a4"
+# HIGHLIGHTS in the PDF reader: the tint over the words, the line under them
+# (pink: the selection here is yellow).
+highlight = "#f29bc7"
+highlight_edge = "#a3306e"
+# Lamps.
+lamp_off = "#748098"
+lamp_running = "#ffb627"
+lamp_done = "#5fd38a"
+lamp_unsaved = "#ffb627"
+lamp_sending = "#5fd38a"
+lamp_waiting = "#b994ff"
+guard = "#ffb627"
+new_ink = "#ffe7b0"
+new_bg = "#3a2c0c"
+# The bench round the die.
+bench = "#1c2028"
+bench2 = "#252a33"
+board = "#0a0d12"
+rule = "#3b424e"
+kbd = "#262e3e"
+kbd_edge = "#66728a"
+kbd_ctrl = "#1c335c"
+screen = "#07080b"
+# Silicon rig's own materials: the cabinet.
+cab = "#1c2028"
+cab2 = "#252a33"
+cabhi = "#3b424e"
+cablo = "#0a0c10"
+eng = "#aab2be"
+eng2 = "#808997"
+# The LED glass and its LEDs.
+glass = "#07080b"
+ledoff = "#2a0f0b"
+led = "#ff5a3c"
+led2 = "#e0563f"
+ledhi = "#ffd0c4"
+amber = "#ffb627"
+# The terminal.
+term = "#0b1017"
+termb = "#2c3444"
+# The console's keys and wells.
+key = "#bfc3c9"
+key2 = "#a6abb3"
+keyside = "#5a5f68"
+keyink = "#121519"
+keyink2 = "#2f343b"
+ckey = "#4b6385"
+ckey2 = "#3a506f"
+ckeyside = "#18222f"
+ckeyink = "#f4f7fb"
+ckeyink2 = "#d6e1ee"
+dimink = "#e6e8eb"
+cdimink = "#aab4c3"
+well = "#0c0e12"
+# The membrane switches and the test channels.
+memb = "#2a2f38"
+membpad = "#30353e"
+chan = "#0a0d12"
+chanrule = "#232a37"
+# The probes, the chuck and the readout.
+needle = "#d3d8e0"
+arm = "#8c95a3"
+shadow = "#000000"
+chuck = "#1b222e"
+chuck_lit = "#2a3446"
+chuck_far = "#141a24"
+tick = "#78869e"
+lip = "#07090d"
+pvbg = "#0e131c"
+padc = "#c9a64a"
+pade = "#8a6d22"
+
+[effects]
+screen_bloom = 0.03
+window_glow = 0.06
+digit_glow = 0.12
+dim_cap = 0.4
+press = 0.08
+term_shade = 0.45
+probe_shadow = 0.45
+key_corner = 3.0
+membrane_corner = 5.0
+terminal_corner = 6.0
+terminal_bezel = 3.0
+well_corner = 4.0
+
+[fonts]
+read = ["IBM Plex Sans", "Noto Sans"]
+data = ["Delve Mono", "IBM Plex Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", "Liberation Mono"]
+display = ["IBM Plex Sans", "Noto Sans"]
+brand = ["IBM Plex Sans", "Noto Sans"]
+
+# [textures]
+# rig-ledmask = "my-ledmask.png"   # a PNG beside the file, in place of the LED glass's dots

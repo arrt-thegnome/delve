@@ -1,0 +1,108 @@
+[package]
+name = "delve"
+version = "0.1.0"
+edition = "2021"
+description = "Follow a research thread one thought at a time"
+license = "AGPL-3.0-only"
+publish = false
+
+# Two targets: the `delve` library (src/lib.rs: pages,
+# graph, find, writing, sync; no window) and the `delve` program (the window
+# and the commands). `gui`, on by default, brings the window, GPU, drawing and
+# sound crates and the program; the phone server depends on the library with
+# `default-features = false`.
+[lib]
+path = "src/lib.rs"
+
+# The phone server is a second package in this repo,
+# using the library above with `default-features = false`. `cargo build`,
+# `cargo test` and `bin/*` here still mean the desktop `delve`; the server
+# is `-p delve-web`. ns-audio stays a plain path dependency, not a member.
+# The explainer kit is a third, `-p
+# delve-explainer`, which the program depends on with `gui`. The drawing
+# is a fourth, `-p delve-render`, also under
+# `gui`; it and the library share the leaf crate `-p delve-base`.
+[workspace]
+members = ["crates/delve-web", "crates/delve-explainer", "crates/delve-render", "crates/delve-base"]
+exclude = ["crates/ns-audio"]
+
+[[bin]]
+name = "delve"
+path = "src/main.rs"
+required-features = ["gui"]
+
+[features]
+default = ["gui", "explainer", "serve", "pdf"]
+gui = ["dep:cosmic-text", "dep:image", "dep:delve-render", "dep:wgpu", "dep:winit", "dep:rfd"]
+explainer = ["gui", "dep:delve-explainer"]
+serve = ["dep:tiny_http", "dep:sha2", "dep:getrandom"]
+shot-harness = ["gui"]
+pdf = ["dep:pdfium-render"]
+
+[dependencies]
+# The library's dependencies: agent runs' records and the cost ledger, and
+# the leaf crate it shares with the drawing (`marks`, `state`, `Label`;
+# no dependencies of its own).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+delve-base = { path = "crates/delve-base", features = ["serde"] }
+# `delve files trash` (`files::to_trash`): the system trash, never a shell
+# command. freedesktop: the Linux trash folders; jiff: the DeletionDate the
+# trash spec asks for; coinit_apartmentthreaded: the mode Windows' bin needs.
+# The macOS bin needs no feature. Not the D-Bus portal.
+trash = { version = "5.4", default-features = false, features = ["freedesktop", "jiff", "coinit_apartmentthreaded"] }
+# PDFs (`pdf`, `delve pdf`): PDFium's pages, text and character boxes,
+# with PDFium itself loaded at run time (`scripts/get-pdfium`), never
+# built or bundled here.
+pdfium-render = { version = "0.9.7", default-features = false, features = ["pdfium_8179", "thread_safe"], optional = true }
+# `delve web` (`web`): a web page's article as Markdown, a Readability
+# port (it brings its HTML parser).
+dom_smoothie = { version = "0.20", default-features = false }
+# The program's (`gui`): the library uses none of these. bytemuck,
+# pollster and pulldown-cmark are the drawing's (crates/delve-render); the
+# scene uses these directly.
+cosmic-text = { version = "0.19", optional = true }
+# PNG, JPEG, WebP and GIF draw as pictures in the text
+# (`scene/file_pictures.rs`); an animated one shows its first frame.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"], optional = true }
+# The explainer kit (it brings its drawing on tiny-skia and its sound on
+# ns-audio).
+delve-explainer = { path = "crates/delve-explainer", optional = true }
+# The drawing: GPU, text, themes, looks, plex, motion, editor.
+delve-render = { path = "crates/delve-render", optional = true }
+wgpu = { version = "30", optional = true }
+winit = { version = "=0.31.0-beta.5", optional = true }
+# The welcome screen's "Choose folder…": the system
+# folder dialog, through the desktop portal on Linux (D-Bus, loaded at run
+# time; zenity if there's no portal), native on macOS.
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"], optional = true }
+# The HTTP server (`serve`, optional): blocking HTTP, SHA-256 hashes, OS random.
+tiny_http = { version = "0.12", optional = true }
+sha2 = { version = "0.10", optional = true }
+getrandom = { version = "0.3", optional = true }
+
+[profile.dev]
+# Delve's own code unoptimized: it builds fastest, and the dependencies
+# below (text drawing among them) are optimized anyway.
+opt-level = 0
+# Line numbers only (crash traces still name the line): far less memory and
+# disk than full debug info.
+debug = "line-tables-only"
+
+# Text drawing is far too slow unoptimized.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# `bin/shots` and `bin/test-shots`: release speed without the link-time
+# optimization, so a change rebuilds sooner.
+# Installs (`bin/build`, `bin/install`) stay on `release`.
+[profile.shots]
+inherits = "release"
+lto = false
+codegen-units = 16
+strip = false

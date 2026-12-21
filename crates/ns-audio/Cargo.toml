@@ -1,0 +1,14 @@
+[package]
+name = "ns-audio"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+cpal = "0.18.2"
+ebur128 = "0.1.11"
+hound = "3.5.1"
+rtrb = "0.4.1"
+rubato = "5.1.0"
+symphonia = { version = "0.6.1", features = ["mp3", "wav", "flac", "pcm"] }

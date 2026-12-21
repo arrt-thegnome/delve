@@ -1,0 +1,309 @@
+/* Delve on the phone. Silicon's colour roles (themes/silicon-rig-*.toml),
+   dark by default, light when the phone asks for it. Phone width first:
+   inputs 17 px, body 16 px, nothing under 13 px; taps at least 44 px.
+   No motion: a state changes, nothing travels. */
+
+:root {
+  color-scheme: dark;
+  --die: #131823;        /* die */
+  --cell: #212938;       /* cell */
+  --raised: #2c3444;     /* raised */
+  --edge: #6c7a96;       /* cell_edge */
+  --rule: #3b424e;       /* rule */
+  --ink: #eef1f6;        /* ink */
+  --ink2: #b6bfce;       /* ink2 */
+  --dim: #98a0b0;        /* dim */
+  --link: #72d5cf;       /* link */
+  --documented: #86c8f5; /* label_documented */
+  --disputed: #f2b54a;   /* label_disputed */
+  --false: #98a0b0;      /* label_false */
+  --alarm: #ff7a6b;      /* alarm */
+  --agent: #ac93ff;      /* agent */
+  --agent-bg: #2b2447;   /* agent_bg */
+  --focus: #f3e2a0;      /* focus */
+  --primary: #f3e2a0;    /* selected */
+  --primary-ink: #16181d;/* selected_ink */
+  --done: #5fd38a;       /* lamp_done */
+  --note-ink: #ffe7b0;   /* new_ink */
+  --note-bg: #3a2c0c;    /* new_bg */
+  --read: "IBM Plex Sans", "Noto Sans", system-ui, sans-serif;
+  --data: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --die: #e4e2da;
+    --cell: #f6f5f0;
+    --raised: #ebe6da;
+    --edge: #677082;
+    --rule: #9b937f;
+    --ink: #12161d;
+    --ink2: #343c4a;
+    --dim: #464d5a;
+    --link: #0b656b;
+    --documented: #1f5a88;
+    --disputed: #7d4c00;
+    --false: #464d5a;
+    --alarm: #9e1f18;
+    --agent: #583bbd;
+    --agent-bg: #ece6ff;
+    --focus: #936300;
+    --primary: #26314a;
+    --primary-ink: #fff8e2;
+    --done: #1d7f45;
+    --note-ink: #5c4000;
+    --note-bg: #ffefc2;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--die);
+  color: var(--ink);
+  font: 16px/1.5 var(--read);
+  overflow-wrap: anywhere;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px 48px;
+}
+
+h1 { font-size: 24px; line-height: 1.25; margin: 12px 0 8px; font-weight: 600; }
+h2 {
+  font: 600 13px/1.4 var(--data);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  margin: 24px 0 8px;
+}
+p { margin: 8px 0; }
+code, pre { font-family: var(--data); font-size: 15px; }
+
+a { color: var(--link); text-underline-offset: 3px; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---- the bar: brand and the three pages ---- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--die);
+  border-bottom: 1px solid var(--rule);
+}
+.bar-in {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 8px 0 16px;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.brand {
+  font: 600 14px/44px var(--data);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  text-decoration: none;
+  margin-right: auto;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+.bar nav { display: flex; }
+.bar nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 0 10px;
+  color: var(--ink2);
+  text-decoration: none;
+  font-size: 15px;
+  border-bottom: 3px solid transparent;
+}
+.bar nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--focus);
+}
+
+/* ---- boxes and buttons ---- */
+
+input[type="search"], input[type="text"], textarea {
+  width: 100%;
+  font: 17px/1.45 var(--read);
+  color: var(--ink);
+  background: var(--cell);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 11px 12px;
+  min-height: 48px;
+}
+textarea { min-height: 40vh; resize: vertical; display: block; }
+input::placeholder, textarea::placeholder { color: var(--dim); opacity: 1; }
+
+.button, button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 0 16px;
+  font: 600 16px/1.2 var(--read);
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary, button.primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-color: var(--primary);
+}
+button:disabled { opacity: 0.55; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+/* ---- lists of pages ---- */
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows > li + li { margin-top: 6px; }
+.row {
+  display: block;
+  min-height: 56px;
+  padding: 9px 12px;
+  background: var(--cell);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--edge);
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.row .title { display: block; font-size: 16px; line-height: 1.35; }
+button.row { width: 100%; text-align: left; font-weight: 400; justify-content: flex-start; }
+button.row .title { font-weight: 400; }
+
+/* What a page is and how sure: always in words; colour only adds. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font: 13px/1.4 var(--data);
+  letter-spacing: 0.04em;
+  color: var(--ink2);
+}
+.kind { color: var(--ink2); }
+.label { font-weight: 600; white-space: nowrap; }
+.label.documented { color: var(--documented); }
+.label.disputed { color: var(--disputed); }
+.label.false { color: var(--false); }
+/* An agent's word waits for the user: violet, dashed, and says so. */
+.agent, .label.agent {
+  color: var(--agent);
+  background: var(--agent-bg);
+  border: 1px dashed var(--agent);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.said { color: var(--ink2); margin: 12px 0; }
+.said.ok { color: var(--done); }
+.said.alarm, .alarm { color: var(--alarm); }
+.sentence::first-letter { text-transform: uppercase; }
+.empty { color: var(--dim); }
+
+/* ---- reading ---- */
+
+.text {
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 12px 0 8px;
+}
+.count { color: var(--dim); }
+
+/* ---- capture ---- */
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.under .name { font-weight: 600; margin-right: auto; }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 4px 0;
+  font-size: 16px;
+}
+.toggle input { width: 24px; height: 24px; accent-color: var(--primary); margin: 0; }
+.picker { margin: 8px 0 12px; }
+.picker[hidden] { display: none; }
+.picker .rows { margin-top: 8px; }
+.offer {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--disputed);
+  border-radius: 6px;
+  background: var(--cell);
+}
+.offer[hidden] { display: none; }
+
+/* ---- review ---- */
+
+.card {
+  padding: 10px 12px 12px;
+  background: var(--cell);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--agent);
+  border-radius: 6px;
+}
+.card + .card { margin-top: 10px; }
+/* Ctrl+R's group headings: FALSE · 12, WEAK READ · 81 … */
+.group {
+  margin: 22px 0 8px;
+  font: 600 13px/1.3 var(--data);
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+#list > .group:first-child { margin-top: 4px; }
+.card .title { display: block; min-height: 44px; padding: 8px 0 2px; font-size: 17px; font-weight: 600; }
+.labelrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 0 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.labelrow .what { margin-right: auto; font-size: 15px; }
+
+/* ---- messages: not paired, kept draft ---- */
+
+.message { padding-top: 24px; }
+.draft {
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  background: var(--note-bg);
+  color: var(--note-ink);
+  border-radius: 6px;
+  font: 16px/1.5 var(--read);
+}

@@ -1,0 +1,48 @@
+#!/bin/sh
+# Builds Delve and installs it for this user only, so no password is needed:
+# the program in ~/.local/bin, the launcher entry and icon in ~/.local/share.
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+BIN="${XDG_BIN_HOME:-$HOME/.local/bin}"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+
+"$ROOT/bin/build"
+
+# Copied next to the old one, then swapped in, so an open window keeps running.
+mkdir -p "$BIN"
+cp "$ROOT/target/release/delve" "$BIN/.delve.new"
+chmod 755 "$BIN/.delve.new"
+mv -f "$BIN/.delve.new" "$BIN/delve"
+
+install -Dm644 "$ROOT/share/delve.svg" "$DATA/icons/hicolor/scalable/apps/delve.svg"
+mkdir -p "$DATA/applications"
+sed -e "s|^Exec=delve %u$|Exec=$BIN/delve %u|" -e "s|^Exec=delve --fresh$|Exec=$BIN/delve --fresh|" "$ROOT/share/delve.desktop" > "$DATA/applications/delve.desktop"
+update-desktop-database "$DATA/applications" 2>/dev/null || true
+xdg-mime default delve.desktop x-scheme-handler/delve 2>/dev/null || true
+
+echo "Installed $BIN/delve."
+# An open window keeps running the program it started with, and its agent runs
+# use that program's instructions. Say which windows
+# run something other than this build: their program file was replaced, and
+# its bytes differ. A window is `delve`, `delve open` or `delve --dir …`: its
+# first argument is missing, `open`, or a flag. Commands (scan, show, …) never
+# start with `-`. A process gone mid-loop, or unreadable, is skipped.
+stale=0
+for p in $(pgrep -x delve 2>/dev/null || true); do
+  [ -r "/proc/$p/cmdline" ] || continue
+  first=$({ tr '\0' '\n' < "/proc/$p/cmdline" | sed -n 2p; } 2>/dev/null || true)
+  case "$first" in ""|open|-*|delve://*) ;; *) continue ;; esac
+  rc=0
+  cmp -s "/proc/$p/exe" "$BIN/delve" 2>/dev/null || rc=$?
+  # 1: the bytes differ. 2: couldn't read it (gone, a zombie, not ours): skip.
+  [ "$rc" = 1 ] || continue
+  stale=1
+  echo "A Delve window (open since $(ps -o lstart= -p "$p" | awk '{print $4}'), pid $p) still runs an older build. Restart it to use this one." >&2
+done
+[ "$stale" = 1 ] || echo "Every open Delve window already runs this build (or none is open)."
+# Only a package that owns /usr/bin/delve is an old system install of this
+# app; another package named delve (a Go debugger ships /usr/bin/dlv) isn't.
+if command -v pacman >/dev/null 2>&1 && owner=$(pacman -Qqo /usr/bin/delve 2>/dev/null); then
+  echo "An old system package ($owner) still installs /usr/bin/delve. Remove it once with: sudo pacman -R $owner" >&2
+fi

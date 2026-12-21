@@ -1,0 +1,79 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+PATH="$HOME/.cargo/bin:$PATH"
+
+cd "$ROOT"
+# One bin/test per checkout at a time: two in one target folder overlap
+# (retro Dec 10 2026: a run was killed mid-test while another ran here).
+# Each worktree has its own git dir, so worktrees still run side by side.
+# flock -o closes the lock's file for the run, so a build server the run
+# leaves behind never holds it.
+if [ -z "${BIN_TEST_LOCKED:-}" ] && command -v flock >/dev/null 2>&1; then
+  lock="$(git rev-parse --absolute-git-dir)/bin-test.lock"
+  flock -n "$lock" true 2>/dev/null || echo "bin/test: waiting for the other bin/test in this checkout to finish"
+  export BIN_TEST_LOCKED=1
+  exec flock -o "$lock" "$0" "$@"
+fi
+# The tree this run tests, taken before any build: stored in bin-test-pass
+# at the end only if every step passed, for scripts/hooks/pre-push.
+TESTED_TREE=""
+if [ -x "$ROOT/scripts/hooks/tested-tree" ]; then
+  TESTED_TREE="$("$ROOT/scripts/hooks/tested-tree" 2>/dev/null)" || TESTED_TREE=""
+fi
+# Old test folders first: tests remove their own (src/testdir.rs), and this
+# clears this user's leftovers older than a day, so a crashed run can't fill
+# the temp folder's quota. (2>/dev/null: other users' and dead mounts'
+# entries in /tmp can't be read.) Some sandboxes set TMPDIR to a folder
+# outside /tmp that the tests can't use, so use /tmp when TMPDIR resolves
+# elsewhere.
+if [ -n "${TMPDIR:-}" ]; then
+  real_tmp="$(CDPATH= cd -- "$TMPDIR" 2>/dev/null && pwd -P || true)"
+  case "$real_tmp" in
+    /tmp|/tmp/*) ;;
+    *) export TMPDIR=/tmp ;;
+  esac
+fi
+TMP_DIR="${TMPDIR:-/tmp}"
+old=$(find "$TMP_DIR" -maxdepth 1 -user "$(id -u)" -type d -name 'delve-*' -mmin +1440 -print 2>/dev/null | wc -l)
+find "$TMP_DIR" -maxdepth 1 -user "$(id -u)" -type d -name 'delve-*' -mmin +1440 -exec rm -r {} + 2>/dev/null || true
+echo "bin/test: removed $old old delve-* folder(s) from $TMP_DIR"
+# Keep tests off the user's live ~/.local/state/delve/* (settings, palette,
+# pins, lens, agents) even if a test constructs state paths directly.
+TEST_STATE="$(mktemp -d "$TMP_DIR/delve-test-state.XXXXXX")"
+trap 'rm -rf "$TEST_STATE"' EXIT
+export XDG_STATE_HOME="$TEST_STATE"
+# ...and off the user's ~/.config/delve and real library, so no test passes
+# only because of one machine's config: every run gets an empty config and
+# an empty library folder that exists.
+mkdir -p "$TEST_STATE/config" "$TEST_STATE/library"
+export XDG_CONFIG_HOME="$TEST_STATE/config" DELVE_DIR="$TEST_STATE/library"
+CARGO=cargo
+"$CARGO" test --locked
+"$CARGO" clippy --locked --all-targets -- -D warnings
+# Without the explainer feature (`gui` alone).
+"$CARGO" clippy --locked --no-default-features --features gui -- -D warnings
+# The library alone, as the phone server builds it (no window, GPU or sound).
+"$CARGO" test --locked --lib --no-default-features
+"$CARGO" clippy --locked --lib --no-default-features -- -D warnings
+# The explainer kit alone (crates/delve-explainer), without the window.
+"$CARGO" test --locked -p delve-explainer
+"$CARGO" clippy --locked -p delve-explainer --all-targets -- -D warnings
+# The drawing alone (crates/delve-render), without the window,
+# and the leaf crate it shares with the library (crates/delve-base).
+"$CARGO" test --locked -p delve-render
+"$CARGO" clippy --locked -p delve-render --all-targets -- -D warnings
+"$CARGO" test --locked -p delve-base
+"$CARGO" clippy --locked -p delve-base --all-targets -- -D warnings
+# The phone server (crates/delve-web). Its browser test needs playwright
+# (mise) and Chromium; DELVE_WEB_NO_BROWSER=1 skips that one test.
+"$CARGO" test --locked -p delve-web
+"$CARGO" clippy --locked -p delve-web --all-targets -- -D warnings
+# Every step passed (set -e stops at the first failure): add the tree to
+# the repo's last 20 passing ones, shared by its worktrees.
+if [ -n "$TESTED_TREE" ]; then
+  passes="$(git rev-parse --git-common-dir)/bin-test-pass"
+  { tail -n 19 "$passes" 2>/dev/null || true; printf '%s\n' "$TESTED_TREE"; } > "$passes.$$"
+  mv "$passes.$$" "$passes"
+fi

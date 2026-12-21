@@ -1,0 +1,1 @@
+A stand-in for Delve's file shots: nothing names it.

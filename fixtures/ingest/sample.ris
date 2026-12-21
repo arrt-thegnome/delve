@@ -1,0 +1,26 @@
+TY  - JOUR
+TI  - A Mathematical Theory of Communication
+AU  - Shannon, Claude E.
+PY  - 1948/07//
+JO  - Bell System Technical Journal
+DO  - 10.1002/j.1538-7305.1948.tb01338.x
+AB  - The fundamental problem of communication is that of reproducing
+at one point a message selected at another point.
+L1  - paper.pdf
+ER  -
+
+TY  - BOOK
+T1  - Steps to an Ecology of Mind
+A1  - Bateson, Gregory
+Y1  - 1972
+PB  - Chandler Publishing
+SN  - 978-0-226-03905-3
+UR  - https://example.org/steps
+ER  -
+
+TY  - CONF
+TI  - Computing Machinery and Intelligence
+AU  - Turing, A. M.
+DA  - 1950
+T2  - Mind
+ER  -
