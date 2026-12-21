@@ -40,11 +40,14 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Install GNU timeout for agent tests
+      - name: Prepare macOS agent, layout and socket tests
         if: runner.os == 'macOS'
         run: |
           brew list coreutils >/dev/null 2>&1 || brew install coreutils
           echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          brew install --cask font-ia-writer-quattro font-jetbrains-mono-nerd-font font-liberation
+          # Darwin socket paths must fit in 104 bytes, including the test folder.
+          echo "TMPDIR=/tmp" >> "$GITHUB_ENV"
 
       - name: Install the pinned PDFium library for tests
         run: scripts/get-pdfium
