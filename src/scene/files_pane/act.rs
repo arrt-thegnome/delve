@@ -26,6 +26,7 @@ pub enum Picked {
     Files(Vec<PathBuf>),
     Cancelled,
     /// No dialog could open here (no portal).
+    #[cfg_attr(target_os = "macos", allow(dead_code))] // The native panel only reports a selection or cancellation.
     NoDialog,
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "delve"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Follow a research thread one thought at a time"
 license = "AGPL-3.0-only"

@@ -4,6 +4,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New version tag to create on main after both archives pass
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,7 +19,7 @@ env:
   DELVE_WEB_NO_BROWSER: "1"
   DELVE_TEST_NO_GPU: "1"
   GH_REPO: ${{ github.repository }}
-  TAG: ${{ github.ref_name }}
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   validate:
@@ -31,11 +37,9 @@ jobs:
             exit 1
           fi
 
-  linux:
+  linux_test:
     needs: validate
-    # 22.04, not latest: a program built against an older glibc runs on
-    # more systems.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -68,6 +72,38 @@ jobs:
 
       - name: Test
         run: bin/test
+
+  linux:
+    needs: linux_test
+    # 22.04, not latest: a program built against an older glibc runs on
+    # more systems.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libasound2-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxrandr-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: clippy
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Build and pack
         run: scripts/package-release.sh x86_64-unknown-linux-gnu
@@ -122,6 +158,7 @@ jobs:
           overwrite: true
 
   release:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     needs: [linux, macos]
     runs-on: ubuntu-latest
     permissions:
@@ -144,5 +181,14 @@ jobs:
             test -s "$archive"
             sha256sum "$archive" > "$archive.sha256"
           done
+          tar -tzf "$linux" > linux-files
+          grep -Fx "delve-${TAG#v}-x86_64-linux/delve" linux-files
+          unzip -tq "$macos"
+          unzip -Z1 "$macos" > mac-files
+          grep -Fx "Delve.app/Contents/MacOS/delve" mac-files
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            # Create only after both builds pass. An existing tag is never moved.
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
           gh release create "$TAG" --verify-tag --title "Delve $TAG" --notes "Delve for Linux (x86_64) and macOS (Apple silicon and Intel). [Installation instructions and source code](https://github.com/$GH_REPO/tree/$TAG) under AGPL-3.0-only. Each download includes a separate SHA-256 checksum." \
             "$linux" "$linux.sha256" "$macos" "$macos.sha256"

@@ -261,7 +261,8 @@ fn the_release_workflow_runs_on_version_tags_and_packs_every_target() {
     // PyYAML reads the key `on` as true.
     let on = yaml.get("on").or_else(|| yaml.get("true")).expect("release.yml has `on:`");
     let triggers = on.as_object().expect("`on:` is a map");
-    assert_eq!(triggers.keys().collect::<Vec<_>>(), ["push"], "only a push starts it");
+    assert_eq!(triggers.keys().collect::<Vec<_>>(), ["push", "workflow_dispatch"]);
+    assert_eq!(triggers["workflow_dispatch"]["inputs"]["tag"]["required"], true);
     let push = triggers["push"].as_object().expect("push: is a map");
     assert_eq!(push.keys().collect::<Vec<_>>(), ["tags"], "a push of tags only, no branches");
     assert_eq!(push["tags"], serde_json::json!(["v*"]));
@@ -269,18 +270,24 @@ fn the_release_workflow_runs_on_version_tags_and_packs_every_target() {
     let runs_on: BTreeMap<_, _> = jobs.iter().map(|(name, job)| (name.as_str(), job["runs-on"].as_str().unwrap_or(""))).collect();
     assert_eq!(runs_on.get("linux"), Some(&"ubuntu-22.04"), "{runs_on:?}");
     assert_eq!(runs_on.get("macos"), Some(&"macos-latest"), "{runs_on:?}");
-    // Each build job runs bin/test first (in the published tree it runs
-    // plain cargo), then packs.
+    assert_eq!(jobs["linux"]["needs"], "linux_test");
+    assert_eq!(jobs["linux_test"]["runs-on"], "ubuntu-latest");
+    // Linux packages against the older glibc after the test runner passes.
     for name in ["linux", "macos"] {
-        let steps = jobs[name]["steps"].as_array().expect("steps");
+        let test_job = if name == "linux" { "linux_test" } else { name };
+        let steps = jobs[test_job]["steps"].as_array().expect("steps");
         let run_of = |s: &serde_json::Value| s.get("run").and_then(|r| r.as_str()).unwrap_or("").trim().to_string();
         let test = steps.iter().position(|s| run_of(s) == "bin/test");
         let pdfium = steps.iter().position(|s| run_of(s) == "scripts/get-pdfium");
         assert!(matches!((pdfium, test), (Some(p), Some(t)) if p < t), "{name}: install PDFium before testing");
-        let pack = steps.iter().position(|s| run_of(s).starts_with("scripts/package-release.sh "));
-        assert!(matches!((test, pack), (Some(t), Some(p)) if t < p), "{name}: bin/test before the script");
+        let pack = jobs[name]["steps"].as_array().unwrap().iter().position(|s| run_of(s).starts_with("scripts/package-release.sh ")).expect("package step");
+        if name == test_job {
+            assert!(test.unwrap() < pack, "{name}: bin/test before the script");
+        }
     }
     let release = jobs.get("release").expect("a release job");
+    assert!(release["if"].as_str().unwrap().contains("refs/heads/main"));
+    assert!(text.contains("git/refs") && text.contains("sha=\"$GITHUB_SHA\""));
     assert_eq!(release["needs"], serde_json::json!(["linux", "macos"]));
     assert_eq!(release["permissions"]["contents"], "write", "gh release create needs contents: write");
 }

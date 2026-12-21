@@ -11,6 +11,7 @@ use super::Scene;
 /// What the clipboard holds besides text: files a file manager copied
 /// (`text/uri-list`), or an image (`image/png`).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(target_os = "macos", allow(dead_code))] // File and PNG clipboard reads currently use Linux clipboard tools.
 pub enum ClipboardFiles {
     Files(Vec<PathBuf>),
     Png(Vec<u8>),

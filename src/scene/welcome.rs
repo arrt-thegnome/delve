@@ -156,6 +156,7 @@ pub enum Chosen {
     Picked(PathBuf),
     Cancelled,
     /// No dialog could open here (no portal): the typed path still works.
+    #[cfg_attr(target_os = "macos", allow(dead_code))] // The native panel only reports a selection or cancellation.
     NoDialog,
 }
 
