@@ -277,7 +277,10 @@ impl Scene {
         right = lx - 16.0 - page_room; // (Page mode's PAGE goes after the depth line.)
         let chip_limit = if page_room > 0.0 { right - 12.0 } else { lx - 10.0 };
         // Quiet clickable library-name chip right after DELVE (and TEST pill if present).
-        if let Some(chip_right) = self.library_chip_quads(gpu, &mut quads, x - 4.0, cy, (chip_limit - (x - 4.0)).max(0.0)) {
+        // Leave room for depth and the Backspace destination even when the
+        // library name uses wide glyphs.
+        let history_room = if small && self.history.iter().any(|id| *id != self.focus && self.graph.get(id).is_some()) { 152.0 } else { 0.0 };
+        if let Some(chip_right) = self.library_chip_quads(gpu, &mut quads, x - 4.0, cy, (chip_limit - (x - 4.0) - history_room).max(0.0)) {
             x = chip_right + 12.0;
         }
         // How far in (by parent links from Library), squares in squares,

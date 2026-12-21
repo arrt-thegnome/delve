@@ -45,7 +45,7 @@ impl Scene {
         // In a short pane retain the title and the changed labels, leaving
         // room for the actual claim before the scrolling cue and the keys.
         let compact_change = change.is_some() && room < 400.0;
-        let top = if wide && room >= 600.0 { 36.0 } else { 12.0 };
+        let top = if compact_change { 6.0 } else if wide && room >= 600.0 { 36.0 } else { 12.0 };
         let mut y = r.y + top;
         // Why it's in the pane, first.
         if let Some(note) = note.filter(|_| !compact_change) {
@@ -75,9 +75,9 @@ impl Scene {
             for line in labels.into_iter().take(LABELS_NAMED).chain(more) {
                 let (shown, _) = self.fitted(gpu, &line, LOOK_LINE, w);
                 self.put(&mut quads, &shown, x, y, t.ink_bright, 1.0);
-                y += shown.h + 2.0;
+                y += shown.h + if compact_change { 0.0 } else { 2.0 };
             }
-            y += 6.0;
+            y += if compact_change { 2.0 } else { 6.0 };
         }
         if !compact_change && preview.is_none() {
             y += self.eyebrow(gpu, &mut quads, (x, y), w) + 8.0;
@@ -124,9 +124,9 @@ impl Scene {
         let head = if compact_change && !renamed {
             let (shown, _) = self.fitted(gpu, &title, LOOK_TITLE, w);
             self.put(&mut quads, &shown, x, y, t.ink_bright, 1.0);
-            y += shown.h + 4.0;
+            y += shown.h + 2.0;
             self.solid(&mut quads, Rect::new(x, y, w, 1.0), t.rule, 1.0);
-            y += 5.0;
+            y += 3.0;
             Masthead::default()
         } else {
             // It stands off the row's underline, less where room is short.
@@ -140,7 +140,7 @@ impl Scene {
             let status = self.status_words().filter(|_| preview.is_none() && !ended);
             self.masthead(gpu, (&title, changed_text && !renamed), status, w - 14.0, sizes)
         };
-        let under = if top > 12.0 { 26.0 } else { 10.0 };
+        let under = if compact_change { 4.0 } else if top > 12.0 { 26.0 } else { 10.0 };
         let area = Rect::new(x, y, w, (r.bottom() - under - y).max(0.0));
         let width = area.w - 14.0;
         let parts = self.debrief.as_ref().map(|p| self.stop_parts(p, changed_text)).unwrap_or_default();
