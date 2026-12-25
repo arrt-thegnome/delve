@@ -6,11 +6,11 @@ Every page in a Delve library is a plain Markdown file with YAML frontmatter in 
 
 ![The map: an open question in the centre, the claims for and against it below, its parent above, and the pages beside it on the right](docs/screenshots/map.png)
 
-![A claim in the centre, with its text and numbered sources in the reading pane on the right](docs/screenshots/reading.png)
+![A claim in the centre, with its text and numbered source in the reading pane on the right](docs/screenshots/reading.png)
 
-![The timeline of the question: the claim for it above the line, the claim against it below, each as a bar across its years, and a page with no date beside the axis](docs/screenshots/timeline.png)
+![The timeline of the question: the claim for it above the line at 1981, the agent claim against it below at 2015, and a related essay in the Meanwhile strip below](docs/screenshots/timeline.png)
 
-These are the included sample library (`examples/sample-library`) in the Default look.
+These are the included Digital Gardens sample library (`examples/sample-digital-gardens`) in the Default look.
 
 ## Quickstart
 
@@ -44,11 +44,13 @@ PDFs (`delve pdf`) use PDFium, loaded at run time: `scripts/get-pdfium` fetches 
 
 Running research agents and their tests requires GNU `timeout`. On macOS, run `brew install coreutils` and add `$(brew --prefix coreutils)/libexec/gnubin` to the PATH used to launch Delve.
 
-### Try the included sample library
+### Try an included sample library
 
 ```sh
-cargo run --release -- --dir examples/sample-library
+cargo run --release -- --dir examples/sample-digital-gardens
 ```
+
+Or try the Cybernetics sample (`examples/sample-library`).
 
 ### First start: the welcome screen
 
@@ -135,6 +137,7 @@ Press **F1** inside Delve at any time for the built-in guide ([GUIDE.md](GUIDE.m
 | `?` | Ask a question, answered as a question page with evidence under the centre |
 | Ctrl+J | Toggle the Navigator chat (read-only guide to your library) |
 | Ctrl+Y | In the chat: start the run card it shows (an Expand or an Ask it proposed) |
+| Ctrl+M | In the chat, the Expand box or the `?` box: the next model that can be picked (a click on the model chip lists them; the chat's list includes backends from `[models.<id>]` and plugins) |
 | Ctrl+Shift+A | Open the latest agent run's debrief, on its own screen |
 | ← →, K, D, Q, R, C, ⇧K | In a debrief: previous and next stop (your progress after the last); keep, doubt, question, reply, dismiss the run from What's running once every stop is visited (closes the debrief), keep every Strong page |
 | Tab, ⇧Tab, Enter | In a debrief: go round its buttons and links, and press the one with the ring |

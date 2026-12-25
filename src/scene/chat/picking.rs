@@ -4,8 +4,8 @@
 
 use std::time::Instant;
 
-use super::{offered, why_not, spoken, Offer, Picker, Picking};
-use crate::models::ModelId;
+use super::{custom_why, offered_with, why_not, spoken, Offer, Picker, Picking};
+use crate::models::{self, Backend, ModelId};
 use crate::navigator;
 use crate::scene::{Button, Mode, Scene};
 
@@ -15,7 +15,43 @@ impl Scene {
     /// Every model `picking` lists, and why each that can't be picked can't.
     pub fn offers(&self, picking: Picking) -> Vec<Offer> {
         let mode = picking.mode();
-        offered(mode).into_iter().map(|model| Offer { why: why_not(model.backend, mode, self.sign_ins.got.get(&model.backend)), model }).collect()
+        offered_with(mode, &self.sign_ins.registry).into_iter().map(|model| Offer { why: self.model_why(&model, mode), model }).collect()
+    }
+
+    /// Why `model` can't be picked for `mode`, or None: a built-in's lock
+    /// and sign-in (`why_not`), or a configured backend's own reasons
+    /// (`custom_why`, with the registry and `DELVE_LOCAL` read when the
+    /// window opened).
+    pub fn model_why(&self, model: &ModelId, mode: models::Mode) -> Option<String> {
+        match model.backend {
+            Backend::Custom => custom_why(model, mode, &self.sign_ins.registry, self.sign_ins.local_mode),
+            backend => why_not(backend, mode, self.sign_ins.got.get(&backend)),
+        }
+    }
+
+    /// Whether a call on `model` costs money: a configured backend's
+    /// `paid` from the registry read when the window opened (never
+    /// `ModelId::paid`, which reads the config each time).
+    pub fn model_paid(&self, model: &ModelId) -> bool {
+        models::paid_for_model(model, &self.sign_ins.registry)
+    }
+
+    /// The backend's name for people: "Claude", or a configured backend's
+    /// label ("Astra").
+    pub fn backend_label(&self, model: &ModelId) -> String {
+        match model.backend {
+            Backend::Custom => self.sign_ins.registry.get(model.backend_word()).map_or_else(|| model.backend_word().to_string(), |b| b.label.clone()),
+            backend => backend.label().to_string(),
+        }
+    }
+
+    /// "on your Claude login", or "on Astra" for a configured backend (no
+    /// login: its key, if any, is the user's own variable).
+    pub fn backend_on(&self, model: &ModelId) -> String {
+        match model.backend {
+            Backend::Custom => format!("on {}", self.backend_label(model)),
+            backend => format!("on your {} login", backend.label()),
+        }
     }
 
     /// The model `picking` uses now.
@@ -32,11 +68,11 @@ impl Scene {
     /// The chat's is a swap: a line in the chat, and the next message goes
     /// to the new model with the whole chat. True when it changed.
     pub fn pick_model(&mut self, picking: Picking, model: ModelId) -> bool {
-        if let Some(why) = why_not(model.backend, picking.mode(), self.sign_ins.got.get(&model.backend)) {
+        if let Some(why) = self.model_why(&model, picking.mode()) {
             self.say(format!("{} can't be picked: {why}", model.name()), true);
             return false;
         }
-        if !offered(picking.mode()).contains(&model) {
+        if !offered_with(picking.mode(), &self.sign_ins.registry).contains(&model) {
             self.say(format!("{} isn't offered for {}", model.name(), picking.mode().name()), true);
             return false;
         }
@@ -91,7 +127,7 @@ impl Scene {
         self.modal_close(crate::scene::Modal::Status);
         let now = self.picked(picking);
         let chosen = self.offers(picking).iter().position(|o| o.model == now).unwrap_or(0);
-        self.picker = Some(Picker { picking, chosen });
+        self.picker = Some(Picker { picking, chosen, top: 0 });
         self.sign_ins.check(Instant::now());
     }
 

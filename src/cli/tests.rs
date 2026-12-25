@@ -195,8 +195,11 @@ fn page_and_steps_parse_and_only_page_is_an_agents() {
     assert!(parse(&arguments(&["runs", "--steps"])).is_err() && parse(&arguments(&["show", "x", "--steps"])).is_err());
     // `runs RUN --debrief [--stop N]`: one run, --stop only with --debrief.
     let o = parse(&arguments(&["runs", "1795907400", "--debrief", "--stop", "12"])).unwrap();
-    assert!(o.debrief_run && o.stop == Some(12) && o.words == ["1795907400"]);
-    assert!(parse(&arguments(&["runs", "1795907400", "--debrief"])).is_ok_and(|o| o.debrief_run && o.stop.is_none()));
+    assert!(o.run_report == Some(runs_report::Debrief::Stops) && o.stop == Some(12) && o.words == ["1795907400"]);
+    assert!(parse(&arguments(&["runs", "1795907400", "--debrief"])).is_ok_and(|o| o.run_report == Some(runs_report::Debrief::Stops) && o.stop.is_none()));
+    for (args, report) in [(&["runs", "1", "--claim-changes", "--debrief"][..], runs_report::Debrief::ClaimChanges), (&["runs", "1", "--debrief", "--counterevidence"], runs_report::Debrief::Counterevidence)] {
+        assert!(parse(&arguments(args)).is_ok_and(|o| o.offline_report() == Some(report)), "{args:?}");
+    }
     for bad in [&["runs", "--debrief"][..], &["runs", "a", "b", "--debrief"], &["runs", "1", "--stop", "2"], &["runs", "1", "--debrief", "--stop", "x"], &["runs", "1", "--debrief", "--steps"], &["show", "x", "--debrief"], &["scan", "--stop", "1"]] {
         assert!(parse(&arguments(bad)).is_err(), "{bad:?}");
     }
@@ -478,7 +481,15 @@ fn bad_arguments_are_refused() {
     ] {
         assert!(parse(&arguments(bad)).is_err(), "{bad:?} should be refused");
     }
-    assert!(parse(&arguments(&["scan", "--weak", "--json"])).is_ok_and(|o| o.weak && o.json));
+    assert!(parse(&arguments(&["scan", "--weak", "--json"])).is_ok_and(|o| o.scan == scan::ScanMode::Weak && o.json));
+    // One named list: --places with --dir only; --weak given twice is still --weak.
+    let mode = |args: &[&str]| parse(&arguments(args)).map(|o| o.scan);
+    assert_eq!(mode(&["scan"]), Ok(scan::ScanMode::Pages));
+    assert_eq!(mode(&["scan", "--warnings", "--json"]), Ok(scan::ScanMode::Warnings));
+    assert_eq!(mode(&["scan", "--weak", "--weak"]), Ok(scan::ScanMode::Weak));
+    assert_eq!(mode(&["scan", "--dir", "--focus", "--places"]), Ok(scan::ScanMode::Places), "a value is never a flag");
+    assert_eq!(mode(&["scan", "--places", "--focus", "x", "--select", "y"]), Err("scan --places takes only --dir FOLDER, not --focus".into()));
+    assert!(parse(&arguments(&["files", "--unlinked"])).is_ok_and(|o| o.warnings && o.scan == scan::ScanMode::Pages));
     // `find` joins its words; --limit and --json anywhere.
     let o = parse(&arguments(&["find", "secret", "--limit", "3", "societies", "--json"])).unwrap();
     assert_eq!((o.command.as_str(), o.words.clone(), o.limit, o.json), ("find", vec!["secret".to_string(), "societies".to_string()], 3, true));

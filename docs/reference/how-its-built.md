@@ -11,6 +11,14 @@ The [README](../../README.md) keeps a short map. The other pages: [the window an
 | `src/graph/read_page.rs` | Reading one page (`read_page`): frontmatter, kinds, labels, link words (label, for/against, influence and its how-it's-known, via and pushed/pulled words, the ties funds/steers and their `when` span, sources), agents' marks and the model named in them (a page's `model:`, `agent MODEL: LABEL`), long pages; the problems and warnings found as it's read; frontmatter fields beyond Delve's own keys. |
 | `src/graph/checks.rs` | The checks that need every page, run after loading (`finish`): links to nothing, label clashes, unmatched `[[Name]]`, influence links that run backward, `stops:` off a root, a split DOCUMENTED, the tie, join and authored checks (from `ties.rs`), and the subjects passed down parent links. |
 | `src/graph/pages.rs` | A page and what it is: `Thought`, `What` (its kind), `Kind`, `Question`, `Stance`, `Work`. |
+| `src/places.rs` | Groups pages by recorded place and preserves each page's original spelling. |
+| `src/context.rs` | `delve context`'s choice from a loaded graph: the focus and its directly linked claims and open questions, each once, by side from the focus's own child links, with every link record as written. |
+| `src/context/fit.rs` | `delve context`'s report cut to an estimated budget (UTF-8 bytes / 3): the focus first, a short page per side and an open question, then texts and whole sources; every page value escaped. |
+| `src/page_words.rs` | How a page (kind, state, label with an agent's model) and the end of a link record (label, the page that wrote it, the sources cited) are worded; shared by `context` and `relies`. |
+| `src/relies.rs` | `delve relies`'s trace from a loaded graph: the pages whose for or against evidence leads back to a page, breadth first, each once with its shortest chain, its other evidence pages that lead back and its other support. `relies/report.rs` words it. |
+| `src/counterevidence.rs` | Reports opposing notes and gaps in a finished run. `src/counterevidence/snapshot.rs` reads saved copies for both reports. |
+| `src/claim_changes.rs` | Compares the first and last saved copies of each claim. `src/claim_changes/diff.rs` finds the changed words. |
+| `src/funding.rs` | Funding between groups, one direction at a time: each direction from funder to funded with the lines that record it as written, and the reciprocal pairs of a group. Reads only. |
 | `src/graph/links.rs` | A link as one side wrote it (`Link`, `LinkKind`) and one neighbour of a page as it's drawn (`Neighbour`). |
 | `src/graph/labels.rs` | Labels and merge marks as written: `agent MODEL: LABEL` (`parse_label_by`, `agent_label_word`) and `merge: agent MODEL: KEEP` (`parse_merge`, `merge_word`). |
 | `src/graph/note_text.rs` | A long note's text: its title, body and `## Sources` lines, its Markdown links to other pages (`note_links`), and `slugify`. |
@@ -191,6 +199,11 @@ The [README](../../README.md) keeps a short map. The other pages: [the window an
 | `src/main.rs` | The entry point only: `--help`, `--version`, `explainer` and `theme`, then the parsed command handed to `src/cli/`, `src/shot.rs` or `src/app.rs`. |
 | `src/cli/mod.rs` | The command line: the help (`USAGE`), `parse` into `Options` (the headless commands' flags) and `Command` (where it runs), the influence words, and the walls (`agent_may`, `read_only_may`, `explainer_may`). |
 | `src/cli/read.rs` | The commands that only read: `scan`, `health` and its parts, `find`, `show`, `cost`, `theme check`. |
+| `src/cli/scan.rs` | Selects a scan report, supplies the help text and formats the list of pages by place. |
+| `src/cli/context.rs` | `delve context`: its flags, help lines and refusals (agents, runs and the Navigator, before the library is read). The work is `delve::context`. |
+| `src/cli/relies.rs` | `delve relies`: its flags, help lines and refusals (agents, runs and the Navigator, before the library is read). The work is `delve::relies`. |
+| `src/cli/runs_report.rs` | Checks the flags and supplies help for `delve runs` and its debrief reports. |
+| `src/cli/read/funding.rs` | `delve show`'s "funding both ways" section on a group that funds a group which funds it back, for a reader only. |
 | `src/cli/write.rs` | The writing commands (`change`), `report`, the runs (`runs`, `keep`, `putback`, `expand`, `ask`, `run`, `garden`, with `run_model`) and `chat`. |
 | `src/cli/toread.rs` | `delve toread`: its flags, help lines and output. Reads only; the Navigator may run it. |
 | `src/cli/hunches.rs` | `delve hunches`: its flags, help lines and output. Reads only; not on the Navigator's list. |

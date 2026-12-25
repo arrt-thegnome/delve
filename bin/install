@@ -9,9 +9,20 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 "$ROOT/bin/build"
 
+# The build writes under CARGO_TARGET_DIR when it's set (a relative one is
+# read from the checkout's top folder, where the build runs), so the program
+# comes from there: the checkout's own target/ may hold an older one.
+TARGET="${CARGO_TARGET_DIR:-$ROOT/target}"
+case "$TARGET" in /*) ;; *) TARGET="$ROOT/$TARGET" ;; esac
+BUILT="$TARGET/release/delve"
+if [ ! -f "$BUILT" ]; then
+  echo "bin/install: the build left no program at $BUILT; nothing installed." >&2
+  exit 1
+fi
+
 # Copied next to the old one, then swapped in, so an open window keeps running.
 mkdir -p "$BIN"
-cp "$ROOT/target/release/delve" "$BIN/.delve.new"
+cp "$BUILT" "$BIN/.delve.new"
 chmod 755 "$BIN/.delve.new"
 mv -f "$BIN/.delve.new" "$BIN/delve"
 

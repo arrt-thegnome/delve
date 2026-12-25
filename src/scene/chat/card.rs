@@ -91,7 +91,9 @@ impl RunCard {
                     None => format!("{least} TO {most} PAGES, PROPOSED · they wait in your review (Ctrl+R)"),
                     Some(_) => format!("A QUESTION, ANSWERED UNDER {}{root} · {count}", self.title),
                 };
-                let paid = if self.model.paid() { "PAID" } else { "FREE" };
+                // A card runs Expand or Ask, on a built-in (configured
+                // backends are Chat-only), so no registry is read here.
+                let paid = if crate::models::paid_for_model(&self.model, &crate::models::ModelRegistry::default()) { "PAID" } else { "FREE" };
                 let tag = format!("{} · {paid}", short_model(&self.model.name()).to_uppercase());
                 let go = if full { Go::NoCore } else { Go::Starts };
                 Lines { head, side, lines: vec![what, Line::Under(under), Line::On(tag, self.cost.clone())], go: Some(go), tone: if full { Tone::Wait } else { Tone::Live } }

@@ -28,6 +28,7 @@ fn text_of(path: &Path) -> Option<String> {
 /// The fixture as `files/f.pdf`: each page's printed label and characters.
 #[cfg(feature = "pdf")]
 fn fixture_pages(dir: &Path) -> Vec<(Option<String>, Vec<char>)> {
+    let _pdf = crate::pdf::test_lock();
     let path = crate::pdf::fixture::write(&dir.join("files"), "f.pdf");
     let pdf = crate::pdf::Pdf::open(&path).unwrap_or_else(|e| panic!("{e}"));
     (1..=pdf.pages()).map(|n| (pdf.label(n).unwrap(), pdf.chars(n).unwrap().into_iter().map(|c| c.c).collect())).collect()

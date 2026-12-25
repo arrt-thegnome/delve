@@ -5,11 +5,14 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use super::scan::ScanMode;
 use super::Options;
 use crate::scene::{self, Scene};
 use crate::{agents, config, cost, graph, health, plugin, reads, sync, text, themes, wording};
 use delve::lineage::{self, Influence, Lineage};
 use delve::sides::Sides;
+
+mod funding;
 
 /// `delve cost`: Delve's lines of the cost ledger (and older run folders).
 /// Reads only.
@@ -40,7 +43,15 @@ pub fn scan(options: &Options) -> Result<bool, String> {
         graph.warnings.push(graph::Warning { kind: "files-not-ignored", page: "files/".into(), other: String::new(), text: "git doesn't ignore it: add files/ to the library's .gitignore".into() });
     }
     for problem in &graph.problems {
-        eprintln!("delve: {problem}");
+        if options.scan == ScanMode::Places {
+            eprintln!("delve: {}", super::scan::shown(problem));
+        } else {
+            eprintln!("delve: {problem}");
+        }
+    }
+    if options.scan == ScanMode::Places {
+        print!("{}", super::scan::places_report(&graph));
+        return Ok(graph.problems.is_empty());
     }
     let review = graph.review();
     let weak = reads::weak_pages(&graph);
@@ -61,13 +72,13 @@ pub fn scan(options: &Options) -> Result<bool, String> {
         let warnings: Vec<serde_json::Value> = graph.warnings.iter().map(|w| serde_json::json!({ "kind": w.kind, "page": w.page, "other": w.other, "text": w.text })).collect();
         let report = serde_json::json!({ "dir": options.dir, "thoughts": thoughts, "links": graph.links.len(), "subjects": graph.all_subjects(), "review": review, "problems": graph.problems, "weak": weak, "warnings": warnings });
         println!("{}", serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?);
-    } else if options.warnings {
+    } else if options.scan == ScanMode::Warnings {
         // The warnings instead of the pages: kind, page, other page, the text.
         for w in &graph.warnings {
             println!("{:<17} {}  {}  {}", w.kind, w.page, if w.other.is_empty() { "-" } else { &w.other }, w.text);
         }
         println!("{}", warnings_words(&graph.warnings).trim_start_matches(", "));
-    } else if options.weak {
+    } else if options.scan == ScanMode::Weak {
         // The weak reads instead of the pages: who labelled it, how it was read.
         for t in &weak {
             println!("{}", reads::weak_line(t));
@@ -468,7 +479,8 @@ pub fn show_json(options: &Options) -> Result<serde_json::Value, String> {
 }
 
 /// `delve show ID`: the map's first line, the page's fields, its SIDES
-/// block on a question (step 7.6b), then the rest of the map.
+/// block on a question (step 7.6b), then the rest of the map; for a
+/// reader, last, a group's funding both ways (step 7.4a-2, `funding`).
 pub fn show_text(options: &Options) -> Result<String, String> {
     let mut scene = Scene::new(options.dir.clone());
     let id = options.id.clone().unwrap_or_else(|| scene.graph.home_id().to_string());
@@ -480,7 +492,12 @@ pub fn show_text(options: &Options) -> Result<String, String> {
     let map = scene.describe();
     let (head, rest) = map.split_once('\n').unwrap_or((&map, ""));
     let sides: String = Sides::build(&scene.graph, &id).map(|s| s.lines()).unwrap_or_default().iter().map(|l| format!("{l}\n")).collect();
-    Ok(format!("{head}\n{}{sides}{rest}", page_fields(&scene.graph, &id)))
+    let mut text = format!("{head}\n{}{sides}{rest}", page_fields(&scene.graph, &id));
+    let both = if funding::for_reader() { funding::section(&scene.graph, &id) } else { String::new() };
+    if !both.is_empty() && !text.ends_with('\n') {
+        text.push('\n');
+    }
+    Ok(text + &both)
 }
 
 /// `delve theme check FILE [--out PNG]`: each problem with the theme file

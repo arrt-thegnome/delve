@@ -13,4 +13,6 @@ cd "$ROOT"
 CARGO=cargo
 "$CARGO" build --release --locked
 
-echo "Built $ROOT/target/release/delve"
+TARGET="${CARGO_TARGET_DIR:-$ROOT/target}"
+case "$TARGET" in /*) ;; *) TARGET="$ROOT/$TARGET" ;; esac
+echo "Built $TARGET/release/delve"

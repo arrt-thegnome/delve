@@ -184,6 +184,8 @@ fn main() -> ExitCode {
         Command::Local => cli::local::run(&options),
         Command::ToRead => cli::toread::run(&options),
         Command::Hunches => cli::hunches::run(&options),
+        Command::Context => cli::context::run(&options),
+        Command::Relies => cli::relies::run(&options),
         Command::Files => cli::files::run(&options),
         Command::Pdf => cli::pdf::run(&options),
         Command::Ingest => cli::ingest::run(&options),

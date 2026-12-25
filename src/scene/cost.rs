@@ -53,7 +53,16 @@ impl Scene {
     /// A chat reply ended (or was stopped): its usage counts in the chat's
     /// total, and a real call gets its ledger line. `real`: it was a call,
     /// not a test's or a shot's made-up one.
-    pub(super) fn chat_spent(&mut self, model: &str, usage: Usage, real: bool) {
+    pub(super) fn chat_spent(&mut self, model: &str, mut usage: Usage, real: bool) {
+        // A free configured backend (local Ollama) reports no cost: it
+        // costs nothing, so it's priced at 0, not "cost unknown". A paid
+        // one with no figure stays not priced.
+        if usage.cost.is_none() {
+            let free = crate::models::ModelId::parse_with_registry(model, &self.sign_ins.registry).is_some_and(|m| m.backend == crate::models::Backend::Custom && !self.model_paid(&m));
+            if free {
+                usage.cost = Some(0.0);
+            }
+        }
         if let Some(pane) = self.chat.as_mut() {
             pane.spent.push(usage);
         }

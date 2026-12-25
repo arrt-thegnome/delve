@@ -442,6 +442,15 @@ fn refusal(name: &str, e: PdfiumError) -> String {
     }
 }
 
+/// Serializes PDFium calls across parallel `--lib` tests: the C library
+/// shares one process-wide `Pdfium` instance and races on concurrent
+/// damaged-file opens.
+#[cfg(test)]
+pub(crate) fn test_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[doc(hidden)]
 pub mod fixture;
 

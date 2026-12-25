@@ -93,7 +93,11 @@ fn set_up(dir: PathBuf, live: bool) -> (Scene, sync::Sync) {
     scene.board.agents.ledger = Some(cost::ledger_file());
     scene.board.cost = cost::Board::new(Some(cost::ledger_file()), agents::default_root(), agents::now());
     scene.board.sync.on = sync.on();
-    // The window checks the models' sign-ins (off its thread), once now.
+    // The window checks the models' sign-ins (off its thread), once now,
+    // and reads the configured backends (the chat's picker lists them)
+    // and `DELVE_LOCAL` once: a config edit needs a restart.
+    scene.sign_ins.registry = crate::models::ModelRegistry::load();
+    scene.sign_ins.local_mode = crate::plugin::is_local_mode();
     scene.sign_ins.enabled = true;
     scene.sign_ins.check(Instant::now());
     (scene, sync)

@@ -5,7 +5,7 @@
 
 use std::time::Instant;
 
-use super::{short_model, spoken, why_not, Pane, Pending, Picking};
+use super::{short_model, spoken, Pane, Pending, Picking};
 use crate::models::{self, Event, ModelId, Running, Turn, Who};
 use crate::navigator::{Action, Chat};
 use crate::plex::{Group, Selection};
@@ -210,8 +210,9 @@ impl Scene {
             self.say(why, true);
             return true;
         }
+        let why = self.model_why(&model, models::Mode::Chat);
         let Some(pane) = self.chat.as_mut() else { return false };
-        if let Some(why) = why_not(model.backend, models::Mode::Chat, self.sign_ins.got.get(&model.backend)) {
+        if let Some(why) = why {
             // Kept in the box; nothing goes out.
             pane.chat.turns.push(Turn { who: Who::Note, text: format!("{} can't chat ({why}); pick another model", short_model(&model.name())) });
             pane.scroll = 0.0;
@@ -229,7 +230,9 @@ impl Scene {
                 dry.calls.push((call, model));
                 pane.pending = Some(Pending { run: None, events: Vec::new(), step: None });
             }
-            None => match models::start(call, &model) {
+            // The registry read when the window opened: what the picker
+            // listed is what's called (no config read on Enter).
+            None => match models::start_with_registry(call, &model, &self.sign_ins.registry) {
                 Ok(run) => pane.pending = Some(Pending { run: Some(run), events: Vec::new(), step: None }),
                 Err(error) => pane.chat.turns.push(Turn { who: Who::Note, text: format!("Couldn't start {}: {error}", model.name()) }),
             },

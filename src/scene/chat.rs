@@ -15,7 +15,7 @@ use super::text_input::{InputHit, TextInput};
 use super::text_select::{PaneSelection, TextBlock};
 use super::{NotePiece, Scene};
 use crate::graph::Graph;
-use crate::models::{self, Backend, Call, Event, ModelId, Running, SignIn};
+use crate::models::{self, Backend, Call, CustomBackend, CustomBackendKind, Event, ModelId, ModelRegistry, Running, SignIn};
 use crate::navigator::{self, Chat};
 use crate::text::Look;
 use crate::theme::Rgb;
@@ -121,6 +121,9 @@ impl Picking {
 pub struct Picker {
     pub picking: Picking,
     pub chosen: usize,
+    /// The first row drawn, when the rows don't all fit the window: the
+    /// list scrolls to keep `chosen` in view (`picker_quads`).
+    pub top: usize,
 }
 
 /// A model in a picker, and why it can't be picked (None: it can).
@@ -137,12 +140,21 @@ impl Offer {
 }
 
 /// What each backend said to its sign-in check, run off the window's
-/// thread (each takes a second or two).
+/// thread (each takes a second or two), and the backends the user set up
+/// (`[models.<id>]` in `config.toml`, `[[models]]` in enabled plugins),
+/// which the chat's picker lists after the built-ins.
 #[derive(Default)]
 pub struct SignIns {
     pub got: HashMap<Backend, SignIn>,
     /// Only the window checks; tests and shots set `got` themselves.
     pub enabled: bool,
+    /// The configured backends, read once when the window opens
+    /// (`set_up`); empty in tests and shots unless they set it. A config
+    /// edit needs a restart.
+    pub registry: ModelRegistry,
+    /// `DELVE_LOCAL` as it was when the window opened: a backend that
+    /// needs the network is greyed in the chat's picker.
+    pub local_mode: bool,
     checked: Option<Instant>,
     coming: Option<Receiver<(Backend, SignIn)>>,
 }
@@ -218,6 +230,44 @@ pub fn offered(mode: models::Mode) -> Vec<ModelId> {
     out
 }
 
+/// `offered`, then, for the chat only, one row for each configured
+/// backend in id order (they're Chat-only: no research tool-lock).
+pub fn offered_with(mode: models::Mode, registry: &ModelRegistry) -> Vec<ModelId> {
+    let mut out = offered(mode);
+    if mode == models::Mode::Chat {
+        out.extend(registry.backends.values().map(custom_row));
+    }
+    out
+}
+
+/// A configured backend's row: its default model, or `default` (a `cli`
+/// backend's own choice; an HTTP one without a model is greyed).
+fn custom_row(backend: &CustomBackend) -> ModelId {
+    ModelId::custom(&backend.id, backend.model.as_deref().unwrap_or(models::DEFAULT))
+}
+
+/// Why a configured backend's `model` can't be picked for `mode`, or None:
+/// what `models::start` would refuse (`DELVE_LOCAL` and a backend that
+/// needs the network, an unknown id, a mode other than Chat), then a
+/// missing api key variable (its name only), then no default model.
+pub fn custom_why(model: &ModelId, mode: models::Mode, registry: &ModelRegistry, local_mode: bool) -> Option<String> {
+    let backend = registry.get(model.backend_word());
+    if let Some(refused) = models::refusal_for_model_with_local(model, mode, registry, local_mode) {
+        return Some(match backend {
+            Some(b) if local_mode && b.requires_network && mode == models::Mode::Chat => "blocked by DELVE_LOCAL".into(),
+            _ if mode != models::Mode::Chat => "closed: Chat only, no research lock".into(),
+            _ => refused,
+        });
+    }
+    let backend = backend?;
+    if let (Some(var), Some(false)) = (&backend.api_key_env, backend.api_key_set()) {
+        return Some(format!("missing env var {var}"));
+    }
+    // (`model = "default"` written in its config asks for the server's
+    // default, as `delve chat --model <id>` takes it.)
+    (backend.kind != CustomBackendKind::Cli && backend.model.is_none() && model.model == models::DEFAULT).then(|| "no default model in its config".into())
+}
+
 /// Why `backend` can't be picked for `mode`, in a few words, or None.
 /// Closed for good comes first, then a missing sign-in (the user's step), then
 /// a lock not proved by a real run yet. A check not back yet doesn't hold
@@ -254,9 +304,13 @@ pub fn short_model(name: &str) -> String {
     model.to_string()
 }
 
-/// "Sonnet 5.5", for the waiting line.
+/// "Sonnet 5.5", for the waiting line. A configured backend's model is
+/// said as written ("gpt-6.3"): its name is the user's.
 pub(super) fn spoken(model: &ModelId) -> String {
     let short = short_model(&model.name());
+    if model.backend == Backend::Custom {
+        return short;
+    }
     let mut chars = short.chars();
     chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or(short)
 }
@@ -330,3 +384,5 @@ fn held_in_chat(key: &winit::keyboard::Key, ctrl: bool) -> bool {
 mod tests;
 #[cfg(test)]
 mod card_tests;
+#[cfg(test)]
+mod picker_tests;

@@ -8,7 +8,8 @@ use std::time::Instant;
 use delve::local::Found;
 
 use super::{Dry, Picking, OPUS};
-use crate::models::{Backend, Event, ModelId, SignIn};
+use crate::models::{Backend, Event, ModelId, ModelRegistry, SignIn};
+use crate::plugin::LoadedPlugin;
 use crate::scene::Scene;
 
 impl Scene {
@@ -31,6 +32,12 @@ impl Scene {
         match state {
             "empty" => {}
             "picker" => self.open_picker(Picking::Chat),
+            // Configured backends after the built-ins (made up: nothing
+            // is read from the user's config, nothing is called).
+            "picker-custom" => {
+                self.sign_ins.registry = custom_registry(SHOT_KEY_ENV);
+                self.open_picker(Picking::Chat);
+            }
             "streaming" => {
                 say(self, "What's disputed under this page?");
                 self.chat_feed(vec![Event::Step(format!("delve show {}", self.focus)), Event::Text(format!("Under \"{title}\" two pages carry an agent's DISPUTED label, and neither has a second source yet.\n\nThe first one"))], now);
@@ -62,7 +69,7 @@ impl Scene {
                 self.chat_feed(vec![Event::Error("no answer after 5 minutes; stopped".into())], now);
             }
             card if card.starts_with("card") => self.shot_run_card(card, now)?,
-            other => return Err(format!("--chat takes empty, picker, streaming, reply, swap, refused, error or card, card-offer, card-started, card-wait, card-off, not '{other}'")),
+            other => return Err(format!("--chat takes empty, picker, picker-custom, streaming, reply, swap, refused, error or card, card-offer, card-started, card-wait, card-off, not '{other}'")),
         }
         Ok(())
     }
@@ -129,4 +136,29 @@ impl Scene {
             (Backend::Grok, SignIn::Ready),
         ]);
     }
+}
+
+/// The api key variable the shots' Astra names (never set: it shows
+/// greyed with why).
+const SHOT_KEY_ENV: &str = "DELVE_SHOT_ASTRA_KEY";
+
+/// Made-up configured backends (shots and tests): Astra, a remote
+/// OpenAI-compatible one (paid, needs the network, its key in `key_env`);
+/// a local Ollama (free); an enabled plugin's `plug`, which also defines
+/// `ollama` (the config's wins); and a disabled plugin's `off`.
+pub(in crate::scene) fn custom_registry(key_env: &str) -> ModelRegistry {
+    let home = std::path::Path::new("/");
+    let config = crate::config::parse(&format!("[models.astra]\nkind = \"openai\"\nlabel = \"Astra\"\nendpoint = \"https://astra.example/v1\"\nmodel = \"gpt-6.3\"\napi_key_env = \"{key_env}\"\n\n[models.ollama]\nkind = \"ollama\"\nlabel = \"Local Ollama\"\nendpoint = \"http://127.0.0.1:11434\"\nmodel = \"qwen2.5\"\n"), home).unwrap_or_default();
+    let plugin = |id: &str, enabled: bool, models: &str| {
+        let manifest = crate::plugin::parse_manifest(&format!("id = \"{id}\"\nname = \"{id}\"\nenabled = true\n\n{models}"), home).ok()?;
+        Some(LoadedPlugin { manifest, dir: home.join(id), manifest_path: home.join(id).join("plugin.toml"), enabled, schema_path: None })
+    };
+    let plugins: Vec<LoadedPlugin> = [
+        plugin("pack-on", true, "[[models]]\nid = \"plug\"\nlabel = \"Plug\"\nkind = \"ollama\"\nendpoint = \"http://127.0.0.1:11435\"\nmodel = \"llama3\"\n\n[[models]]\nid = \"ollama\"\nlabel = \"Plugin Ollama\"\nkind = \"ollama\"\nmodel = \"mistral\"\n"),
+        plugin("pack-off", false, "[[models]]\nid = \"off\"\nlabel = \"Off\"\nkind = \"ollama\"\nmodel = \"gemma2\"\n"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    ModelRegistry::from_config_and_plugins(&config, &plugins)
 }

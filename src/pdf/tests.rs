@@ -49,6 +49,7 @@ fn the_library_lookup_goes_variable_user_folder_system() {
 /// Case 2: the fixture opens: 3 pages, its title, labels i, 1, 2 and each size.
 #[test]
 fn the_fixture_opens_with_pages_title_labels_and_sizes() {
+    let _pdf = test_lock();
     let (_dir, pdf) = fixture("open");
     assert_eq!(pdf.pages(), 3);
     assert_eq!(pdf.title().as_deref(), Some(fixture::TITLE));
@@ -63,6 +64,7 @@ fn the_fixture_opens_with_pages_title_labels_and_sizes() {
 /// Case 3: a page's text holds its words; page 0 and 4 are refused in words.
 #[test]
 fn text_reads_a_page_and_refuses_pages_out_of_range() {
+    let _pdf = test_lock();
     let (_dir, pdf) = fixture("text");
     let text = pdf.text(2).unwrap();
     for word in ["Lantern keepers", "harbour every night", "The black-\nmail letters", "hidden"] {
@@ -80,6 +82,7 @@ fn text_reads_a_page_and_refuses_pages_out_of_range() {
 /// Case 4, rendering: widths 16 to 8192, the page's aspect, white paper, dark text.
 #[test]
 fn render_keeps_the_aspect_on_white_paper_with_dark_text() {
+    let _pdf = test_lock();
     let (_dir, pdf) = fixture("render");
     for width in [16, 8192] {
         let image = pdf.render(1, width).unwrap_or_else(|e| panic!("{width}: {e}"));
@@ -113,6 +116,7 @@ fn render_keeps_the_aspect_on_white_paper_with_dark_text() {
 /// across a line, and nothing.
 #[test]
 fn find_matches_case_accents_hyphens_and_lines() {
+    let _pdf = test_lock();
     let (_dir, pdf) = fixture("find");
     let hits = pdf.find("Lantern").unwrap();
     assert_eq!(hits.len(), 1, "{hits:?}");
@@ -138,6 +142,7 @@ fn find_matches_case_accents_hyphens_and_lines() {
 /// Case 6, refusals in words: no file, not a PDF, cut in half, a password.
 #[test]
 fn bad_files_are_refused_in_words() {
+    let _pdf = test_lock();
     let dir = TestDir::new("pdf-bad");
     let err = Pdf::open(&dir.join("gone.pdf")).err().unwrap();
     assert!(err.contains("no file") && err.contains("gone.pdf"), "{err}");
@@ -169,6 +174,7 @@ fn bad_files_are_refused_in_words() {
 /// and a cut it repairs reads or refuses each page in one line.
 #[test]
 fn every_refusal_is_one_plain_line() {
+    let _pdf = test_lock();
     use pdfium_render::prelude::{PdfiumError, PdfiumInternalError};
     let plain = |w: &str| !w.is_empty() && !w.contains('\n') && !w.contains('{') && !w.contains("::") && !w.contains("Error");
     for e in [
@@ -219,6 +225,7 @@ fn pdf_err(result: Result<Pdf, String>) -> String {
 /// over the word's ink, and every dark pixel of the picture inside it.
 #[test]
 fn boxes_line_up_with_the_drawn_page_when_cropped_or_turned() {
+    let _pdf = test_lock();
     let dir = TestDir::new("pdf-odd");
     let pdf = Pdf::open(&fixture::write_odd(&dir, "odd.pdf")).unwrap_or_else(|e| panic!("{e}"));
     let hits = pdf.find("Lantern").unwrap();
@@ -257,6 +264,7 @@ fn boxes_line_up_with_the_drawn_page_when_cropped_or_turned() {
 /// strip at a wide width is refused in words, not given gigabytes.
 #[test]
 fn render_refuses_a_picture_taller_than_the_cap() {
+    let _pdf = test_lock();
     let dir = TestDir::new("pdf-tall");
     let pdf = Pdf::open(&fixture::write_odd(&dir, "odd.pdf")).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(MAX_HEIGHT, 16384);
@@ -275,6 +283,7 @@ fn render_refuses_a_picture_taller_than_the_cap() {
 /// box; page 2 has no characters.
 #[test]
 fn the_gaps_fixture_has_glyphs_without_text_and_a_page_without_any() {
+    let _pdf = test_lock();
     let dir = TestDir::new("pdf-gaps");
     let pdf = Pdf::open(&fixture::write_gaps(&dir, "g.pdf")).unwrap_or_else(|e| panic!("{e}"));
     let chars = pdf.chars(1).unwrap();
@@ -289,6 +298,7 @@ fn the_gaps_fixture_has_glyphs_without_text_and_a_page_without_any() {
 /// without `/Outlines` (`write_unlabelled`).
 #[test]
 fn outline_reads_book_bookmarks_and_empty_for_unlabelled() {
+    let _pdf = test_lock();
     let dir = TestDir::new("pdf-outline");
     let book_path = fixture::write_book(&dir, "book.pdf", 24);
     let book = Pdf::open(&book_path).unwrap_or_else(|e| panic!("{e}"));
@@ -310,6 +320,7 @@ fn outline_reads_book_bookmarks_and_empty_for_unlabelled() {
 /// `Pdf::find` and refuses page 0 and page M+1 in words.
 #[test]
 fn find_page_matches_find_and_refuses_out_of_range() {
+    let _pdf = test_lock();
     let (_dir, pdf) = fixture("find-page");
     assert!(FindQuery::parse("   ").is_err(), "empty query refused in words");
     for words in ["Lantern", "blackmail", "cafe", "the"] {

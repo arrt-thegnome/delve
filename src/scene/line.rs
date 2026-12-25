@@ -93,9 +93,11 @@ impl Scene {
     }
 
     /// Why `what` on `model` can't start now: LOCAL, and the model is
-    /// paid. None when it can (LINE, or a free model).
+    /// paid. None when it can (LINE, or a free model). A configured
+    /// backend is paid as its config says (`paid = false` sends on LOCAL:
+    /// LOCAL stops spending, not the network).
     pub fn local_refusal(&self, what: Spend, model: &ModelId) -> Option<String> {
-        (self.local() && model.paid()).then(|| refusal(what))
+        (self.local() && self.model_paid(model)).then(|| refusal(what))
     }
 
     /// Where the switch's knob is now, 0 (LINE) to 1 (LOCAL): sliding for

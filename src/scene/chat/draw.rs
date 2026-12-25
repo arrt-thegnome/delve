@@ -24,17 +24,30 @@ impl Scene {
     }
 
     /// A model's name as a chip that opens the picker: its short name and
-    /// a ▾. Returns where it is.
-    fn model_chip(&mut self, gpu: &Gpu, quads: &mut Vec<Quad>, model: &ModelId, x: f32, y: f32, button: Button) -> Rect {
+    /// a ▾, at `room`'s top left and at most its width (a configured
+    /// model's long name is cut with "…", keeping its tag and ▾). Returns
+    /// where it is.
+    fn model_chip(&mut self, gpu: &Gpu, quads: &mut Vec<Quad>, model: &ModelId, room: Rect, button: Button) -> Rect {
+        let (x, y, max_w) = (room.x, room.y, room.w);
         let t = self.theme.clone();
         // Paid or free in a word, and a paid one in the guard's edge too.
-        let paid = model.paid();
-        let shown = self.text(gpu, &format!("{} · {}  ▼", short_model(&model.name()).to_uppercase(), crate::scene::health_draw::cost_word(paid)), LOOK_WHO);
+        let paid = self.model_paid(model);
+        let tail = format!(" · {}  ▼", crate::scene::health_draw::cost_word(paid));
+        let name = short_model(&model.name()).to_uppercase();
+        let s = self.scale;
+        let name_room = ((max_w - 18.0) * s - self.text.measure(&tail, self.px(LOOK_WHO))).max(0.0);
+        let (name, _) = self.text.fit(&name, self.px(LOOK_WHO), name_room);
+        let shown = self.text(gpu, &format!("{name}{tail}"), LOOK_WHO);
         let r = Rect::new(x, y, shown.w + 18.0, 24.0);
         quads.extend(self.look().model_chip(&self.ctx(), r, paid));
         self.put(quads, &shown, x + 9.0, y + (24.0 - shown.h) / 2.0, t.ink_bright, 1.0);
         self.button(r, button);
-        self.model_tip(r, &format!("{} · click for the list · Ctrl+M next", model.name()));
+        // A configured backend by its label first ("Astra · astra/gpt-6.3").
+        let full = match model.backend {
+            crate::models::Backend::Custom => format!("{} · {}", self.backend_label(model), model.name()),
+            _ => model.name(),
+        };
+        self.model_tip(r, &format!("{full} · click for the list · Ctrl+M next"));
         r
     }
 
@@ -44,9 +57,9 @@ impl Scene {
         let tag = self.text(gpu, "MODEL", LOOK_WHO);
         self.put(quads, &tag, x, y + (24.0 - tag.h) / 2.0, t.ink2, 1.0);
         let model = self.picked(picking);
-        let chip = self.model_chip(gpu, quads, &model, x + tag.w + 10.0, y, Button::BoxModel);
+        let chip = self.model_chip(gpu, quads, &model, Rect::new(x + tag.w + 10.0, y, (w - tag.w - 10.0).max(60.0), 24.0), Button::BoxModel);
         self.box_chip = Some(chip);
-        let hint = format!("Ctrl+M next model · on your {} login", model.backend.label());
+        let hint = format!("Ctrl+M next model · {}", self.backend_on(&model));
         let (shown, _) = self.fitted(gpu, &hint, LOOK_WHO, (x + w - chip.right() - 14.0).max(0.0));
         self.put(quads, &shown, chip.right() + 14.0, y + (24.0 - shown.h) / 2.0, t.dim, 1.0);
     }
@@ -74,7 +87,7 @@ impl Scene {
         let y = r.y + 10.0;
         let tag = self.text(gpu, "NAVIGATOR", LOOK_WHO);
         self.put(&mut quads, &tag, x, y + (24.0 - tag.h) / 2.0, t.ink2, 1.0);
-        let chip = self.model_chip(gpu, &mut quads, &model, x + tag.w + 10.0, y, Button::ChatModel);
+        let chip = self.model_chip(gpu, &mut quads, &model, Rect::new(x + tag.w + 10.0, y, (w - tag.w - 10.0).max(60.0), 24.0), Button::ChatModel);
         self.chat_chip = Some(chip);
         // The box at the bottom, the keys above it. Its text is reading
         // text, like the answers (Nov 29 2026), and the box grows with it:
@@ -186,7 +199,8 @@ impl Scene {
         }
         if empty {
             blocks.push(Block { who: None, text: "Ask about the page you're on: what's under it, where its pages disagree, what's missing. Say \"take me to …\" and the map moves.".into(), colour: t.ink, note: false, markdown: false, card: None });
-            blocks.push(Block { who: None, text: format!("The Navigator reads the library and writes nothing. Each message is one call to {} on your {} login.", model.name(), model.backend.label()), colour: t.ink2, note: false, markdown: false, card: None });
+            let on = self.backend_on(model);
+            blocks.push(Block { who: None, text: format!("The Navigator reads the library and writes nothing. Each message is one call to {} {on}.", model.name()), colour: t.ink2, note: false, markdown: false, card: None });
         }
         let width = area.w - 14.0;
         let line_h = self.text(gpu, "Ag", LOOK_CHAT).h + 3.0;

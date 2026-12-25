@@ -70,6 +70,27 @@ pub fn crux_said(crux_listed: bool) -> &'static str {
     }
 }
 
+/// `text` safe for a terminal, nothing cut: control and direction
+/// characters as `\u{..}` escapes, and a backslash doubled so an escape
+/// written in the page can't pass for one (`delve scan --places`, `show`'s
+/// funding, `context`).
+pub fn shown(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    text.chars().for_each(|c| push_shown(&mut out, c));
+    out
+}
+
+/// One character of `shown`.
+pub fn push_shown(out: &mut String, c: char) {
+    if c == '\\' {
+        out.push_str("\\\\");
+    } else if c.is_control() || matches!(c, '\u{061C}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}' | '\u{2060}'..='\u{206F}' | '\u{FEFF}' | '\u{FFF9}'..='\u{FFFB}') {
+        out.extend(c.escape_unicode());
+    } else {
+        out.push(c);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

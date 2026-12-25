@@ -23,6 +23,9 @@ macro_rules! looked_usage {
 /// protect them. Page and file commands check their own changes in detail.
 pub fn check_logged_command(options: &Options) -> Result<(), String> {
     use super::Command;
+    if let (Some(report), Some(_)) = (options.offline_report(), agent_log()) {
+        return Err(format!("'runs --debrief {}' is user-only: an agent's work waits for review", report.flag()));
+    }
     match options.group() {
         Command::Ingest | Command::Import if options.dry_run => Ok(()),
         Command::Runs if options.command == "runs" => Ok(()),
@@ -31,7 +34,7 @@ pub fn check_logged_command(options: &Options) -> Result<(), String> {
         Command::Write | Command::Home | Command::Files | Command::Report | Command::Pdf | Command::Web
         | Command::Scan | Command::Find | Command::Roots | Command::Health | Command::Show | Command::Cost
         | Command::Models | Command::Actions | Command::Layout | Command::Plugins | Command::Schema
-        | Command::ToRead | Command::Hunches => Ok(()),
+        | Command::ToRead | Command::Hunches | Command::Context | Command::Relies => Ok(()),
     }
 }
 
@@ -111,6 +114,18 @@ pub(super) fn run_model(options: &Options, mode: models::Mode) -> Result<models:
 /// an agent, and keeping and putting back refuse too.
 pub fn run_command(options: &Options) -> Result<bool, String> {
     let w = &options.words;
+    // The offline reports read only the run's own copies: before the live
+    // library loads or any run is polled.
+    use super::runs_report::Debrief;
+    let offline = match options.offline_report() {
+        Some(Debrief::Counterevidence) => Some(delve::counterevidence::report_for_run(&agents::default_root(), &options.dir, &w[0])),
+        Some(Debrief::ClaimChanges) => Some(delve::claim_changes::report_for_run(&agents::default_root(), &options.dir, &w[0])),
+        _ => None,
+    };
+    if let Some(text) = offline {
+        print!("{}", text?);
+        return Ok(true);
+    }
     let graph = graph::load(&options.dir);
     // Absolute, as the window has it: a run's request.json names this
     // folder, and the window only shows runs on its own.
@@ -163,7 +178,7 @@ pub fn run_command(options: &Options) -> Result<bool, String> {
             let record = agents.record(&w[1])?;
             println!("Finished run {}: {}. Its debrief is in Delve's run log (Ctrl+H).", w[1], record.summary());
         }
-        "runs" if options.debrief_run => print!("{}", debrief_command(&graph, &mut agents, &w[0], options.stop)?),
+        "runs" if options.run_report.is_some() => print!("{}", debrief_command(&graph, &mut agents, &w[0], options.stop)?),
         "runs" if options.steps => print!("{}", agents::count_steps(&agents.folder(&w[0])?)?.describe(&w[0])),
         "runs" => print!("{}", describe_record(&graph, &agents.record(&w[0])?)),
         // Window only, like accept and archive: no

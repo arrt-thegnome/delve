@@ -9,7 +9,7 @@ use std::time::SystemTime;
 
 use super::checks::finish;
 use super::note_text::note_parts;
-use super::read_page::read_page;
+use super::read_page::{read_page, read_page_text};
 use super::{note_links, note_title, slugify, Graph, Kind, Link, LinkKind, Thought, Warning, ROOT};
 
 pub(super) fn newer(stamp: &mut Option<SystemTime>, path: &Path) {
@@ -175,6 +175,17 @@ pub fn load(dir: &Path) -> Graph {
         graph.problems.extend(extra);
         graph.schema = Some(schema);
     }
+    graph
+}
+
+/// Builds an in-memory graph from `(id, markdown)` pairs without reading disk,
+/// plugins, schema files or live library assets.
+pub fn load_pages(pages: &[(String, String)]) -> Graph {
+    let mut graph = Graph::default();
+    for (id, text) in pages {
+        read_page_text(&mut graph, id, &format!("after/{id}.md"), None, text, None);
+    }
+    finish(&mut graph);
     graph
 }
 

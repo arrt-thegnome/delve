@@ -31,7 +31,7 @@ mod warning;
 pub use labels::{agent_label_word, merge_word, parse_label, parse_label_by, parse_merge, MergeMark};
 pub use links::{Link, LinkKind, Neighbour};
 pub use link_words::{documented_refusal, parse_link, parse_link_with_custom, Contact, LinkWords};
-pub use loader::{index_topics, is_library, load, no_thought, pages_dir, stamp, topic_id};
+pub use loader::{index_topics, is_library, load, load_pages, no_thought, pages_dir, stamp, topic_id};
 pub use note_text::{note_links, note_title, slugify};
 pub use pages::{Kind, Question, Stance, Thought, What, Work};
 pub(crate) use checks::page_name;
@@ -60,6 +60,10 @@ pub use delve_base::label::Label;
 pub struct Graph {
     pub thoughts: BTreeMap<String, Thought>,
     pub links: Vec<Link>,
+    /// Indices in the loader's append-only link list where a contact word
+    /// was dropped from a funding line. Keep that line out of the funding
+    /// evidence without changing the link shown on the map or in JSON.
+    pub(crate) funding_with_contact: BTreeSet<usize>,
     pub problems: Vec<String>,
     /// Newest change time of anything read, to notice edits.
     pub stamp: Option<SystemTime>,

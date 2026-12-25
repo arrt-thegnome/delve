@@ -144,7 +144,7 @@ impl Scene {
         if let Some(why) = self.local_refusal(crate::scene::line::Spend::Debrief, &model) {
             return Some(why);
         }
-        crate::scene::chat::why_not(model.backend, crate::models::Mode::Chat, self.sign_ins.got.get(&model.backend)).map(|why| format!("R can't open the chat: {} can't chat ({why}); pick another model in the chat (Ctrl+J)", model.name()))
+        self.model_why(&model, crate::models::Mode::Chat).map(|why| format!("R can't open the chat: {} can't chat ({why}); pick another model in the chat (Ctrl+J)", model.name()))
     }
 
     /// R in the debrief: the chat opens (or keeps what's in it) with the

@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::link_warnings::link_word_warnings;
 use super::loader::{newer, push_list_entries, push_note_links};
@@ -24,7 +24,12 @@ pub(super) fn read_page(graph: &mut Graph, stem: &str, name: &str, path: &Path, 
             return;
         }
     };
-    let Some((front, body)) = split_frontmatter(&text) else {
+    read_page_text(graph, stem, name, Some(path.to_path_buf()), &text, schema);
+}
+
+/// Parses one page's Markdown text into `graph` without touching disk.
+pub(crate) fn read_page_text(graph: &mut Graph, stem: &str, name: &str, path: Option<PathBuf>, text: &str, schema: Option<&crate::schema::Schema>) {
+    let Some((front, body)) = split_frontmatter(text) else {
         graph.problems.push(format!("{name} has no frontmatter (--- at the top)"));
         return;
     };
@@ -144,7 +149,7 @@ pub(super) fn read_page(graph: &mut Graph, stem: &str, name: &str, path: &Path, 
     own_subjects.sort();
     own_subjects.dedup();
 
-    let mut thought = Thought::blank(stem, &one("title"), Kind::Thought, Some(path.to_path_buf()));
+    let mut thought = Thought::blank(stem, &one("title"), Kind::Thought, path);
     let mut sources = fields.get("sources").cloned().unwrap_or_default();
     if long {
         let (text, note_sources) = note_parts(body);
@@ -205,6 +210,15 @@ pub(super) fn read_page(graph: &mut Graph, stem: &str, name: &str, path: &Path, 
 
     let custom_link_words = schema.map(crate::schema::Schema::custom_link_words);
     for (key, kind, reverse) in [("children", LinkKind::Child, false), ("parents", LinkKind::Child, true), ("jumps", LinkKind::Jump, false)] {
+        // Saved copies use exact keys too. Warn without turning a near match
+        // into a real link or changing how the live library is loaded.
+        if thought.path.is_none() {
+            let mut ignored: Vec<_> = fields.keys().filter(|k| *k != key && k.eq_ignore_ascii_case(key)).collect();
+            ignored.sort();
+            for k in ignored {
+                graph.problems.push(format!("{name}: ignored '{k}', expected '{key}'"));
+            }
+        }
         for entry in fields.get(key).into_iter().flatten() {
             match parse_link_with_custom(entry, custom_link_words.as_ref()) {
                 Ok(words) => {
@@ -252,6 +266,9 @@ pub(super) fn read_page(graph: &mut Graph, stem: &str, name: &str, path: &Path, 
                         }
                     }
                     // Keep `when` for ties and for schema custom links with `allow_when = true`.
+                    if funds && words.contact.is_some() {
+                        graph.funding_with_contact.insert(graph.links.len());
+                    }
                     let contact = words.contact.filter(|_| kind == LinkKind::Jump);
                     let when = words.when.filter(|_| tie || served || contact.is_some() || custom_allows_when);
                     graph.links.push(Link { from, to, kind, label: words.label, sources, stance, influence, label_by_agent: words.by_agent, label_model: words.model, on: stem.to_string(), cites, known: words.known, via: words.via, push: words.push, funds, steers, when, served, authored, role, contact, crux: words.crux && kind == LinkKind::Child, custom_words: words.custom_words });

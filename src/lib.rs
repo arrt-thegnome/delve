@@ -75,9 +75,12 @@
 
 pub mod actions;
 pub mod agents;
+pub mod claim_changes;
 pub mod clock;
 pub mod config;
+pub mod context;
 pub mod cost;
+pub mod counterevidence;
 pub mod dates;
 pub mod debrief;
 pub mod deeplink;
@@ -90,6 +93,8 @@ pub mod sides;
 pub mod meanwhile;
 pub mod files;
 pub mod files_sync;
+// Funding between groups, one direction at a time (step 7.4a-2).
+pub mod funding;
 pub mod graph;
 pub mod growth;
 pub mod health;
@@ -107,11 +112,17 @@ pub mod matching;
 pub mod models;
 pub mod navigator;
 pub mod page;
+// How a page and a link record are worded in context and relies.
+pub mod page_words;
+// Pages grouped by their recorded place (step 7.4a-1).
+pub mod places;
 // PDFs through PDFium, loaded at run time (`pdf`, on by default).
 #[cfg(feature = "pdf")]
 pub mod pdf;
 pub mod plugin;
 pub mod reads;
+// What relies on a page, hop by hop (step 10.11e-1).
+pub mod relies;
 pub mod report;
 pub mod review;
 pub mod sample;

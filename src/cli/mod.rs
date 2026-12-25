@@ -7,15 +7,19 @@
 pub mod home;
 pub mod import;
 pub mod init;
+#[macro_use] pub mod context;
 mod link_options;
 #[macro_use] pub mod files;
 #[macro_use] pub mod hunches;
 #[macro_use] pub mod ingest;
 #[macro_use] pub mod local;
 #[macro_use] pub mod pdf;
+#[macro_use] pub mod relies;
 #[macro_use] pub mod web;
 pub mod read;
+#[macro_use] pub mod scan;
 #[macro_use] pub mod toread;
+#[macro_use] pub mod runs_report;
 #[macro_use] pub mod write;
 
 use std::path::PathBuf;
@@ -187,50 +191,16 @@ Usage:
       subjects. Other frontmatter, embeds, other files and hidden folders
       are left out and counted. Never changes SRC; refuses a DEST that holds
       a library. --dry-run prints the report and writes nothing.
-  delve scan [--weak | --warnings] [--json] [--dir FOLDER]
-      List the pages and any problems, without a window. Its last line
-      also counts weak reads: DOCUMENTED pages (yours or an agent's)
-      with no source read in full, in excerpts or as an abstract (summary,
-      refused and an untagged source don't count). They're warnings, not
-      problems: the exit code is about problems only. --weak lists them
-      instead of the pages; --json has them as \"weak\". It counts the
-      other warnings by kind too: a when: it can't read, an influence link
-      with an undated or unreadable end or no how-it's-known word, a via
-      word not in the six, pushed with no source number, both pushed and
-      pulled, those words on a link that isn't an influence link, and a
-      stops: line on a page that isn't a root (it names the page's
-      earliest influence parent), a funds, steers, served or contact
-      link's when it can't read, when on a link that isn't those, a group page
-      with no where: (its seat), a person page with no when: (its life
-      span), as ROLE on a link that isn't served, an authored
-      work whose by: names someone else, an authored work or
-      position dated before the person's birth, a page under a crux
-      with no for or against link to its question (crux-no-side), a
-      settles: line on a page neither a crux nor a hunch, a hunch with none,
-      a file:, ![[name]] or files-web.txt entry naming no file in files/ here, a file there
-      with no page, kept link or highlights, files/ that git doesn't ignore, and in highlights/ a line it can't read, a file whose PDF isn't here and a stray. A file: or ![[ ]]
-      name with a / or \\, or a leading ., is a problem.
-      --warnings lists them (kind, page, other page, the text); --json has
-      them as \"warnings\". An influence link that runs backward in time,
-      DOCUMENTED on an exposure or inference link, and funds or steers
-      with no source number, with a page that isn't a group at either end,
-      or with influence, for or against, are problems; so are served or
-      authored with no source number, on a jump, with the wrong kind at
-      an end, or with influence, for, against or another tie word; and
-      a contact word (taught, worked-with, related) off a jump, with no
-      source number, with a page that isn't a person at either end, or
-      with influence, for, against, a tie word or a second contact word;
-      and crux on a jump, with for, against or a label, with another
-      link word, or with an end that isn't a question; and a file: or
-      ![[name]] that can't name a file in files/ (a / or \\, a leading .,
-      or more than 200 bytes), or a files-web.txt line that names no
-      kept copy.
-      Warning kinds: unreadable-when, undated-end, unreadable-end, no-known, unknown-via, pushed-no-source, not-influence, pushed-and-pulled, format-copy, stops-not-root, group-no-where, unreadable-tie-when, when-not-tie, person-no-when, role-not-served, authored-by-other, authored-before-birth, crux-no-side, settles-not-crux, hunch-no-settles, file-missing, file-unlinked, files-not-ignored, highlight-unreadable, highlight-file-missing, highlight-not-a-file, multiple-homes.
-  delve home [ID] [--json] [--dir FOLDER]
+", scan_usage!(), context_usage!(), relies_usage!(), "  delve home [ID] [--json] [--dir FOLDER]
       Show the library's Home page, or set ID as Home (user-only).
   delve show [ID] [--json] [--dir FOLDER]
       Print a page, its fields and its neighbours. --json: the page as
-      the phone's API gives it, its fields and its links' words.
+      the phone's API gives it, its fields and its links' words. On a
+      group that funds a group which funds it back, a last section,
+      \"funding both ways\", keeps each direction (funder funds funded)
+      with its own records: the page that wrote the line, its source
+      numbers, its when (or no date) and its label (or no label), an
+      agent's with its model. Nothing is added up, merged or judged.
   delve find TEXT [--limit N] [--json] [--dir FOLDER]
       The pages that best match TEXT (10 unless --limit), each with its
       id, title, kind and why it matched: title (every word inside it),
@@ -445,30 +415,7 @@ folder. Ids must exist; HOW is one of the words --read takes.
       here-document: one line each, as after 'delve report' above (quotes
       and all). All are checked first; one refused writes none.
 
-One agent run at a time (an Expand, an Ask, or a / request; RUN is the name
-of its folder in ~/.local/state/delve/agents/, like 1764170000). User-only,
-not agents': refused when started by one.
-  delve runs [RUN]
-      Every run on this library, newest first, with what it added and
-      what still waits; with RUN, its pages, labels, links and files.
-  delve runs RUN --steps
-      The run's steps (tool calls) by kind, from its log: research,
-      reading, writing (by delve command), report. Each step re-sends the
-      whole conversation, so this is what drives a run's cost.
-  delve runs RUN --debrief [--stop N]
-      The run's debrief, as the window grades it, in few words: one line
-      per stop (its number, title, label and how its sources were read),
-      then the fixes and what was left open. The closing answer is only
-      counted. --stop N prints stop N in full: the why list, the agent's
-      note, its follow-ups and the page's source lines; --stop 0 prints
-      the closing answer. For a finished run.
-  Keep all and Put back all are done in the window only, on the run's
-  card (coming with step 2's window work); `delve keep` and `delve
-  putback` say so.
-  delve runs RUN --wait
-      Wait until the run ends, then print its steps (as --steps) and how
-      it ended. Exits 0 when it finished cleanly, 1 otherwise.
-  delve run start REQUEST [ID] [--model NAME] [--started SECS]
+", runs_usage!(), "  delve run start REQUEST [ID] [--model NAME] [--started SECS]
       A run for a research agent Delve didn't start (a T3 delegate or a
       Claude session). Makes its folder and prints the DELVE_AGENT_LOG
       line the agent puts in front of every delve command, so what it
@@ -615,17 +562,20 @@ pub struct Options {
     pub read: Option<String>,
     /// `runs RUN --steps`: count the run's steps by kind.
     pub steps: bool,
-    /// `scan --weak`: list the weak reads instead of the pages.
-    pub weak: bool,
+    /// `scan --weak`, `--warnings` or `--places`: which list scan prints
+    /// (`cli/scan.rs`).
+    pub scan: scan::ScanMode,
     /// `expand|ask … --start`: start the run (it spends money).
     pub start: bool,
     /// `runs RUN --wait`: block until the run ends, then its steps.
     pub wait: bool,
-    /// `runs RUN --debrief`: the run's debrief, one line per stop.
-    pub debrief_run: bool,
+    /// `runs RUN --debrief`: which report (`--counterevidence`,
+    /// `--claim-changes`, or the one line per stop). None: no `--debrief`.
+    pub run_report: Option<runs_report::Debrief>,
     /// `runs RUN --debrief --stop N`: one stop in full (0: the answer).
     pub stop: Option<usize>,
-    /// `find --limit N`: how many matches (10 by default).
+    /// `find --limit N`: how many matches (10 by default); `context
+    /// --tokens N`: the estimated budget (`cli/context.rs`).
     pub limit: usize,
     /// `find --dupes`: pairs of likely duplicate pages instead.
     pub dupes: bool,
@@ -637,8 +587,7 @@ pub struct Options {
     /// `link ID --funds|--steers OTHER [--when SPAN]`: a tie between groups,
     /// ID acting (step 7.1b). Sets `link` to `--parent-of OTHER`.
     pub tie: Option<crate::write::Tie>,
-    /// `scan --warnings`: list the warnings instead of the pages. Also
-    /// `files --unlinked`: only the files scan warns `file-unlinked`.
+    /// `files --unlinked`: only the files nothing uses (`cli/files.rs`).
     pub warnings: bool,
     /// `delve shot`'s own flags (`src/shot.rs`).
     pub shot: ShotOptions,
@@ -683,6 +632,10 @@ pub enum Command {
     Hunches,
     /// The library's files/ folder (`cli/files.rs`).
     Files,
+    /// A page and its nearby evidence in a budget (`cli/context.rs`).
+    Context,
+    /// What relies on a page, hop by hop (`cli/relies.rs`).
+    Relies,
     /// One PDF's pages, text and pictures (`cli/pdf.rs`).
     Pdf,
     /// Citations into work pages (`cli/ingest.rs`).
@@ -692,6 +645,11 @@ pub enum Command {
 }
 
 impl Options {
+    /// `runs RUN --debrief --counterevidence` or `--claim-changes`: a report
+    /// read from the run's own copies only, before anything else loads.
+    pub fn offline_report(&self) -> Option<runs_report::Debrief> {
+        self.run_report.filter(|d| self.command == "runs" && *d != runs_report::Debrief::Stops)
+    }
     /// Where this command runs.
     pub fn group(&self) -> Command {
         match self.command.as_str() {
@@ -700,6 +658,8 @@ impl Options {
             "toread" => Command::ToRead,
             "hunches" => Command::Hunches,
             "files" => Command::Files,
+            "context" => Command::Context,
+            "relies" => Command::Relies,
             "pdf" => Command::Pdf,
             "ingest" => Command::Ingest,
             "web" => Command::Web,
@@ -742,10 +702,10 @@ const REPORT: &str = "report";
 
 /// Standalone non-`open` subcommands beyond `WRITING`, `RUNS`, `HEALTH`, and `REPORT`
 /// (including top-level `main.rs` commands `explainer`, `theme`, `serve`).
-const OTHER_COMMANDS: [&str; 27] = [
+const OTHER_COMMANDS: [&str; 29] = [
     "init", "import", "home", "scan", "find", "roots", "show", "shot", "chat", "cost",
     "models", "actions", "layout", "plugins", "schema", "toread", "hunches",
-    "files", "pdf", "index", "near", "query", "explainer", "theme", "serve", "ingest", "web",
+    "files", "pdf", "index", "near", "query", "explainer", "theme", "serve", "ingest", "web", "context", "relies",
 ];
 
 /// Returns `true` if `word` is any recognized Delve CLI subcommand (including `"open"`).
@@ -798,10 +758,10 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
         started: None,
         read: None,
         steps: false,
-        weak: false,
+        scan: scan::ScanMode::Pages,
         start: false,
         wait: false,
-        debrief_run: false,
+        run_report: None,
         stop: None,
         limit: 10,
         dupes: false,
@@ -833,6 +793,12 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
     if web::claims(arguments) {
         return web::parse(arguments, options);
     }
+    if context::claims(arguments) {
+        return context::parse(arguments, options);
+    }
+    if relies::claims(arguments) {
+        return relies::parse(arguments, options);
+    }
     // `link --influence` and its words, gathered here and checked after.
     let (mut influence, mut known, mut via, mut push) = (false, None::<String>, Vec::new(), Vec::new());
     // `link --funds|--steers|--served|--authored OTHER [--when SPAN] [--as
@@ -846,9 +812,17 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
     let mut open_page_id: Option<String> = None;
     let mut open_review: Option<Vec<String>> = None;
     let mut cli_library: Option<String> = None;
+    // `runs RUN --debrief`, and the report it picks (either order).
+    let (mut unrelated_run_flag, mut debrief, mut report) = (false, false, None);
+    // `scan --weak|--warnings|--places`, and any other flag beside them.
+    let mut scan_flags = scan::Flags::default();
     let mut index = 0;
     while index < arguments.len() {
         let argument = arguments[index].as_str();
+        unrelated_run_flag |= argument.starts_with("--") && !matches!(argument, "--debrief" | "--counterevidence" | "--claim-changes" | "--dir");
+        if options.command == "scan" {
+            scan_flags.see(argument);
+        }
         let mut value = |name: &str| {
             index += 1;
             arguments.get(index).cloned().ok_or(format!("{name} needs a value"))
@@ -912,9 +886,8 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
             "--steps" if options.command == "runs" => options.steps = true,
             "--stop" if options.command == "runs" => options.stop = Some(value("--stop")?.parse().map_err(|_| "--stop needs a stop number, like 3 (0 is the closing answer)")?),
             "--limit" if options.command == "find" => options.limit = value("--limit")?.parse().ok().filter(|n| *n > 0).ok_or("--limit needs a number above 0")?,
-            // `delve scan --weak` and `delve scan --warnings`.
-            "--weak" if options.command == "scan" => options.weak = true,
-            "--warnings" if options.command == "scan" => options.warnings = true,
+            // `delve scan --weak`, `--warnings` and `--places`.
+            "--weak" | "--warnings" | "--places" if options.command == "scan" => {}
             "--influence" if options.command == "link" => influence = true,
             "--known" if options.command == "link" => known = Some(value("--known")?),
             "--via" if options.command == "link" => via.push(value("--via")?),
@@ -924,7 +897,8 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
             "--when" if options.command == "link" => tie_when = Some(value("--when")?),
             "--as" if options.command == "link" => tie_role = Some(value("--as")?),
             "--wait" if options.command == "runs" => options.wait = true,
-            "--debrief" if options.command == "runs" => options.debrief_run = true,
+            "--debrief" if options.command == "runs" => debrief = true,
+            "--counterevidence" | "--claim-changes" if options.command == "runs" => runs_report::choose(&mut report, argument)?,
             "--start" if matches!(options.command.as_str(), "expand" | "ask" | "garden") => options.start = true,
             "--merge" if options.command == "confirm" => options.merge = true,
             "--could-be" | "--no-record" | "--ruled-out" | "--page" | "--settles" if options.command == REPORT => options.words.push(argument.to_string()),
@@ -1000,6 +974,7 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
             open_review.map(|pages| delve::deeplink::DeepLink::Review { pages, library })
         };
     }
+    options.run_report = debrief.then(|| report.unwrap_or(runs_report::Debrief::Stops));
     let words = options.words.len();
     let (fits, wants) = match options.command.as_str() {
         "init" if options.dir_explicit && !options.words.is_empty() => (false, "either a folder or --dir, not both"),
@@ -1024,12 +999,7 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
         "cite" => (words == 3, "an id, the other id, and source numbers like \"1, 3\""),
         "looked" => (words == 1, "the search note text"),
         "page" => (words == 0, "its lines on stdin, as a here-document (delve page <<'EOF'), and nothing after it"),
-        "runs" if options.stop.is_some() && !options.debrief_run => (false, "--debrief with --stop: delve runs RUN --debrief --stop N"),
-        "runs" if options.debrief_run && (options.wait || options.steps) => (false, "one of --debrief, --steps or --wait, not two"),
-        "runs" if options.debrief_run => (words == 1, "one run with --debrief"),
-        "runs" if options.wait => (words == 1, "one run with --wait"),
-        "runs" if options.steps => (words == 1, "one run with --steps"),
-        "runs" => (words <= 1, "nothing, or one run"),
+        "runs" => runs_report::fits(&options, report, unrelated_run_flag),
         "keep" | "putback" => (words == 1, "a run, like 1764170000 (delve runs lists them)"),
         "run" => match options.words.first().map(String::as_str) {
             Some("start") => ((2..=3).contains(&words), "start, what it researches, and the page it starts from if any"),
@@ -1074,8 +1044,8 @@ pub fn parse(arguments: &[String]) -> Result<Options, String> {
     if options.link.is_some() && !matches!(options.command.as_str(), "add" | "link") {
         return Err("--child-of, --parent-of and --jump-to go with add or link".into());
     }
-    if options.weak && options.warnings {
-        return Err("scan: give one of --weak or --warnings".into());
+    if options.command == "scan" {
+        options.scan = scan_flags.mode(options.json)?;
     }
     if influence {
         options.influence = Some(influence_words(known.as_deref(), &via, &push, options.link.as_ref().map(|(role, _)| *role))?);

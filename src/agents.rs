@@ -242,6 +242,16 @@ const LOG_TAIL: u64 = 512 * 1024;
 /// card's `report.jsonl` (a `Card` doesn't carry its folder).
 static FOLDERS: std::sync::Mutex<std::collections::BTreeMap<String, PathBuf>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
 
+/// True when `run_research` names the same library as `library` (canonicalized
+/// when both exist on disk, exact path equality when neither exists).
+pub(crate) fn same_library(run_research: &Path, library: &Path, library_canon: Option<&Path>) -> bool {
+    match (fs::canonicalize(run_research).ok(), library_canon) {
+        (Some(a), Some(b)) => a == b,
+        (None, None) => run_research == library,
+        _ => false,
+    }
+}
+
 /// The folder of run `id`: as last polled, else under `default_root`.
 pub fn folder_of(id: &str) -> PathBuf {
     FOLDERS.lock().ok().and_then(|f| f.get(id).cloned()).unwrap_or_else(|| default_root().join(id))
